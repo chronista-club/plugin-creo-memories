@@ -41,7 +41,7 @@ remember({
 ## 5. やること (todo)
 
 ```
-create_todo({ content: '# <やること>\n…', priority: 'high', atlasId })
+create_todo({ content: '# <やること>\n…', priority: 'high', derivedFrom: ['mem_…'], references: ['mem_…'], atlasId })
 list_todos({ atlasId })
 complete_todo({ id })
 ```
