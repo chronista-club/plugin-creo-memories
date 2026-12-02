@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.73.0] - 2026-12-02
+
+- skill / recipes / tools-map: `create_todo` の `derivedFrom` / `references` 引数 (起票時に関係の線を同時に張る) と、記憶 1 件を対象にする MCP ツールの `id` / `memoryId` 双方向エイリアス対応を反映 (chronista-club/creo-memories#1294)。**引数の追加なので server の live 配備後に merge する**。
+
 ## [0.72.0] - 2026-11-20
 
 - skill / model / recipes / tools-map: 提案の受け入れ (`proposal_accept`) を agent に開いた (creo-memories #1239、live は v0.117.0)。**人だけに残るのは削除候補 (prune) の受け入れと lock / unlock**。それ以外の提案は、根拠を確かめたら agent が自分で受け入れ・却下してよい。決めた agent は提案に残る (`decidedAgent`)。スレッドの終了案を採用した時は、版と終了の注釈にも残る。退役の提案の「人の GO を得てから」は変えていない。裁定は mako 2026-11-20「これいいと思う」(線は「戻せる操作は agent に任せて跡を残す。戻しにくい操作は人が通す」)
