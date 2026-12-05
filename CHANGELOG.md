@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.74.0] - 2026-12-05
+
+- tools-map: ObjectRecords data store の廃止・レーベル「OBJECT RECORDS」母艦化 (`mem_1ChiDmn5VRWr3rJjEumVhe` / `mem_1ChiEmZSLsP2xDRBsPaLr5`) に伴い、`attach_or_ref` の案内を撤去 (**tool の撤去なので plugin を先に merge し、続けて server から外す**)。
+
 ## [0.73.0] - 2026-12-02
 
 - skill / recipes / tools-map: `create_todo` の `derivedFrom` / `references` 引数 (起票時に関係の線を同時に張る) と、記憶 1 件を対象にする MCP ツールの `id` / `memoryId` 双方向エイリアス対応を反映 (chronista-club/creo-memories#1294)。**引数の追加なので server の live 配備後に merge する**。

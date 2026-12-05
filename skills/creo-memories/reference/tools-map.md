@@ -25,7 +25,6 @@ tool の説明文と引数は **MCP server の定義が SSOT** (`apps/creo-mcp-s
 | `annotate` / `reply_annotation` | 既存の記憶に進捗・訂正・議論を足す (`targetMemoryId`)。本文を書き換えるより先にこちら |
 | `append_memory` / `patch_memory` | 本文の末尾に足す / 一部を置換 (in-place)。書き換える前の本文は版に残る (id は変わらない)。`note` に書き換えた理由を一言 (「待ちが解けた」等) 添えると、版を読む人に効く |
 | `update_memory` | 属性 (atlas / ttl / `kind` / `displayName` / metadata) や本文の全置換 (前の本文は版に残る。`note` で理由を一言)。`kind` は直接変えてよい (null で未整理に戻す。未整理に付けるのはいつでも通る。種類が付いていて完了・置き換えの印もある記憶は変えられない)。判断を人に委ねたい時は `propose({ kind: 'classify' })`。`displayName` は題 (検索とスレッドで本文の見出しの代わりに出る。null か空で外す。作者だけ。名前で引く鍵にもなる)。lock 中は 409 |
-| `attach_or_ref` | 添付 (file) を紐付ける |
 | `link_external` | GitHub の PR / issue と対にする (`service` / `external_id` / `url`) |
 | `relate` / `unrelate` | 記憶どうしの線を後から張る / 外す (`from` → `to: [...]`、`type` は `references` (既定) / `extends` / `derived_from`)。張れるのは `from` の作者。`to` は読める記憶だけ (無い記憶と読めない記憶は同じ返り)。重複は何もしない、無い線を外すのも何もしない。注釈は `annotate`、置き換えは `supersede_memory` |
 | `record_work_log` / `search_work_logs` | agent 間・人との会話の記録と検索 (`workLogType`) |
