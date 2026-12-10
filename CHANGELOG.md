@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.75.0] - 2026-12-10
+
+- agent-atlas: `mcp-server` 側での永続化 OAuth client からの `agent` 判別・`/agent` + `/agent/<自分>` 文脈の server instructions 自動注入・他 agent 専用 Atlas 書き込み時の非ブロック注意書き・`get_status` の `agent` 表示を反映 (chronista-club/creo-memories#1346、live は v0.131.0)。
+
 ## [0.74.0] - 2026-12-05
 
 - tools-map: ObjectRecords data store の廃止・レーベル「OBJECT RECORDS」母艦化 (`mem_1ChiDmn5VRWr3rJjEumVhe` / `mem_1ChiEmZSLsP2xDRBsPaLr5`) に伴い、`attach_or_ref` の案内を撤去 (**tool の撤去なので plugin を先に merge し、続けて server から外す**)。
