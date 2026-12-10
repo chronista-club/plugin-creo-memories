@@ -27,10 +27,10 @@
 
 ## 読む
 
-- project atlas の「今日の脳」は注入済みか確認する。`/agent` と `/agent/<自分>` は自動注入が無い — 作業に関係しそうな時に自分で引く: `search({ query, atlasId: '<解決した /agent の ID>', includeDescendants: true })` (親 `/agent` + read できる子 = `/agent/<自分>` も一度に。他 agent の atlas も読めれば入る)
+- project atlas の「今日の脳」に加え、`/agent` と識別済みの `/agent/<自分>` が存在すれば直近の記憶・未完 todo と使い分け指針が server instructions に自動注入される（今どの `agent` として認識されているかは `get_status` で確認できる）。作業に関係する過去の知見を深く引く時は `search({ query, atlasId: '<解決した /agent の ID>', includeDescendants: true })` (親 `/agent` + read できる子 = `/agent/<自分>` も一度に。他 agent の atlas も読めれば入る)
 
 ## 書く
 
-- 誰が書いたかは `sender` (server が ホストの認証に対応する sender を付ける)。tag は要らない
+- 誰が書いたかは `sender` (server が MCP client / 永続化 OAuth client 情報から解決した sender を付ける)。tag は要らない。`/agent/<他 agent>` へ書くと server が非ブロックの注意書きを返す
 - 発見日と由来 (どの session / project で気づいたか) を本文に。古い理解は `supersedes` で置き換える
 - 「次に同じ局面で助かるか」だけが基準
