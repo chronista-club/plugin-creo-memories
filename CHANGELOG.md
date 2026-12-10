@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.76.0] - 2026-12-10
+
+- tools-map: `get_memory_image` の PDF 資料ページ画像取得 (`page: N`、1 始まり) と、`get_memory` / `search` / `read` の添付・ページ画像枚数案内を反映 (chronista-club/creo-memories#1350 / #1351、spec 30)。**引数の追加なので server の live 配備後に merge する**。
+
 ## [0.75.0] - 2026-12-10
 
 - agent-atlas: `mcp-server` 側での永続化 OAuth client からの `agent` 判別・`/agent` + `/agent/<自分>` 文脈の server instructions 自動注入・他 agent 専用 Atlas 書き込み時の非ブロック注意書き・`get_status` の `agent` 表示を反映 (chronista-club/creo-memories#1346、live は v0.131.0)。
