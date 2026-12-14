@@ -6,6 +6,7 @@ Shared Claude Code / Codex plugin for **creo-memories** — the external brain. 
 
 - **MCP server** `https://mcp.creo-memories.in/mcp` (tool descriptions are the source of truth)
 - **Skill** `creo-memories` — purpose, the shape of the world (3 lineages × 16 kinds, marks, labels, lock, proposals, briefing, sender), the judgment for *what to write / where / when to read*, how to work with others, and the non-obvious traps. ≤ 120 lines. No mandates: the mechanical rules are enforced by the server
+- **Skill** `thread` — the cockpit for an epic that spans several PRs / repos: when to open a thread, split the cross-cutting `decision` out, 1 PR = 1 todo with the body kept as *where we are now*, park hardware / listening checks in `waiting` without stopping the next slice, and `close_thread` when done. API details stay in `recipes.md` §7
 - **Hooks** (2 events)
   - `SessionStart` — the atlas hint for this repo (the server does not know your cwd), and the project's own briefing is `briefing({ atlasId })`. After a compaction (`source: compact`) it asks the agent to write the handoff from the summary
   - `PreToolUse(Write */memory/*.md)` — local memory is a cache; the canonical copy is `/agent/<self>`
@@ -18,8 +19,10 @@ skills/creo-memories/
   SKILL.md                 A purpose / B world / C judgment / D with others / E traps
   reference/model.md       spec 25 summary (lineages, kinds, marks, label, lock, proposals, briefing, self & cache)
   reference/tools-map.md   intent → tool (all of them; the set is checked against the server by creo-memories CI)
-  reference/recipes.md     7 scenes: start / handoff / decision / incident / todo / with others / thread
+  reference/recipes.md     8 scenes: start / handoff / decision / incident / todo / with others / thread / retirement proposals
   reference/agent-atlas.md /agent and /agent/<self>, local as cache
+skills/thread/
+  SKILL.md                 epic cockpit: when / open / progress / close (API → recipes.md §7)
 hooks/                     hooks.json, session-start.sh
 scripts/infer-atlas.sh     cwd / git remote → atlas slug
 scripts/sync-local-cache.sh creo → ~/.claude/projects/<p>/memory/ (label cache:claude; Claude Code の SessionStart から背景で)

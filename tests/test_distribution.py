@@ -53,3 +53,32 @@ class Distribution(unittest.TestCase):
                         self.assertEqual(hook['type'],'command')
                         for target in re.findall(r'\$\{CLAUDE_PLUGIN_ROOT\}/([^"\s]+)',hook['command']):
                             self.assertTrue((ROOT/target).is_file(),target)
+
+    def test_thread_skill_routes_to_recipes_without_duplication(self):
+        # thread スキルは判断軸と運用の骨格だけを持ち、API の正本は recipes.md の 7 に置く (Prose Last)
+        skill=(ROOT/'skills/thread/SKILL.md').read_text()
+        self.assertIn('](../creo-memories/reference/recipes.md#',skill)
+        self.assertIn('close_thread',skill)
+        # API の例 (KDL の雛形・close_thread の引数例) を写さない
+        self.assertNotIn('```',skill.split('---',2)[2])
+        # 正本側からも thread スキルへ辿れる
+        self.assertIn('](../../thread/SKILL.md)',(ROOT/'skills/creo-memories/reference/recipes.md').read_text())
+        self.assertIn('](../thread/SKILL.md)',(ROOT/'skills/creo-memories/SKILL.md').read_text())
+
+    def test_markdown_anchors_match_github_heading_slugs(self):
+        # test_local_references は '#' 以降を見ないので、見出しの slug (GitHub の規則) と照合する
+        import unicodedata
+        def slug(heading):
+            heading=heading.strip().lower()
+            kept=''.join(c for c in heading if c in ' -' or unicodedata.category(c)[0] in 'LMN' or unicodedata.category(c)=='Pc')
+            return kept.replace(' ','-')
+        def anchors(path):
+            text=re.sub(r'```.*?```','',path.read_text(),flags=re.S)
+            return {slug(m) for m in re.findall(r'^#{1,6} (.+)$',text,flags=re.M)}
+        for path in [ROOT/'README.md',*(ROOT/'skills').rglob('*.md'),*(ROOT/'docs').rglob('*.md')]:
+            for target in re.findall(r'\]\(([^)]+)\)',path.read_text()):
+                if '://' in target or '#' not in target: continue
+                file,anchor=target.split('#',1)
+                dest=path if not file else path.parent/file
+                if dest.suffix!='.md': continue
+                self.assertIn(anchor,anchors(dest),f'{path}: {target}')
