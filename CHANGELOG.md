@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.78.0] - 2026-12-15
 
 - skill: `thread` スキルを新設。複数 PR・複数 repo のエピックを KDL スレッド (`mark:thread`) をコックピットにして回す、判断の基準と運用の骨格 (いつ立てるか / decision を分けて起ち上げる / 1 PR = 1 todo・本文は現在地・実機検収待ちは `link_external` + 検収 label + `waiting` に分ける / `close_thread` で閉じる)。API と KDL の書き方の正本は recipes 7 のままで、スキルは参照だけにする (Prose Last)。`creo-memories` の SKILL・recipes 7 から thread スキルへ案内を足した。plugin-chronista-style の codeflow 4.8.0 (PR #19) の参照先を受ける
+- README: thread スキルを一覧と Layout に足し、recipes の場面数を 8 に直す (前から 7 のままだった)
+- tests: Markdown の `#anchor` を GitHub の見出し slug と照合する (`test_local_references` は `#` 以降を見ていなかった)
 
 ## [0.77.0] - 2026-12-15
 

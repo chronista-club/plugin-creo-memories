@@ -64,3 +64,21 @@ class Distribution(unittest.TestCase):
         # 正本側からも thread スキルへ辿れる
         self.assertIn('](../../thread/SKILL.md)',(ROOT/'skills/creo-memories/reference/recipes.md').read_text())
         self.assertIn('](../thread/SKILL.md)',(ROOT/'skills/creo-memories/SKILL.md').read_text())
+
+    def test_markdown_anchors_match_github_heading_slugs(self):
+        # test_local_references は '#' 以降を見ないので、見出しの slug (GitHub の規則) と照合する
+        import unicodedata
+        def slug(heading):
+            heading=heading.strip().lower()
+            kept=''.join(c for c in heading if c in ' -' or unicodedata.category(c)[0] in 'LMN' or unicodedata.category(c)=='Pc')
+            return kept.replace(' ','-')
+        def anchors(path):
+            text=re.sub(r'```.*?```','',path.read_text(),flags=re.S)
+            return {slug(m) for m in re.findall(r'^#{1,6} (.+)$',text,flags=re.M)}
+        for path in [ROOT/'README.md',*(ROOT/'skills').rglob('*.md'),*(ROOT/'docs').rglob('*.md')]:
+            for target in re.findall(r'\]\(([^)]+)\)',path.read_text()):
+                if '://' in target or '#' not in target: continue
+                file,anchor=target.split('#',1)
+                dest=path if not file else path.parent/file
+                if dest.suffix!='.md': continue
+                self.assertIn(anchor,anchors(dest),f'{path}: {target}')

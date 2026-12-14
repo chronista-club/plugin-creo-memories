@@ -19,7 +19,7 @@ skills/creo-memories/
   SKILL.md                 A purpose / B world / C judgment / D with others / E traps
   reference/model.md       spec 25 summary (lineages, kinds, marks, label, lock, proposals, briefing, self & cache)
   reference/tools-map.md   intent → tool (all of them; the set is checked against the server by creo-memories CI)
-  reference/recipes.md     7 scenes: start / handoff / decision / incident / todo / with others / thread
+  reference/recipes.md     8 scenes: start / handoff / decision / incident / todo / with others / thread / retirement proposals
   reference/agent-atlas.md /agent and /agent/<self>, local as cache
 skills/thread/
   SKILL.md                 epic cockpit: when / open / progress / close (API → recipes.md §7)
