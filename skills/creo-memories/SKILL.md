@@ -2,7 +2,7 @@
 name: creo-memories
 description: creo-memories = 外部脳。context が尽きても、session / machine / model / 人をまたいで続きができる場所。書くのは「次に拾う誰かのため」、読むのは「自分が始めた気になる前」。
 metadata:
-  version: 0.76.0
+  version: 0.77.0
   tags: memory, external-brain, collaboration, chronista
 ---
 
@@ -37,7 +37,7 @@ metadata:
 ### 書く
 - `remember({ content, kind, atlasId })`。1 行目は題。結論が先。id や生 SQL や長い log は本文に貼らない (人が web / iOS で読む)
 - **context が尽きる前に handoff を 1 本** (`kind: 'handoff'`): 次の一手 / 止まっている理由 / 見ている file / 決めたこと。きっかけは場面で違う — 長い作業の節目、compaction の後 (SessionStart の hook が促す。要約を材料に書く)、終える前。「まだ書いていない」と気づいた時が書く時
-- Atlas をまたぐ 1 つの話は **スレッド**に束ねる: `kind: 'context'` + label `mark:thread`、本文は KDL の `thread "<題>" { now / waiting / remaining / note }`、仲間は `references`。詳細: [recipes.md](reference/recipes.md) の 7
+- Atlas をまたぐ 1 つの話は **スレッド**に束ねる: `kind: 'context'` + label `mark:thread`、本文は KDL の `thread "<題>" { now / waiting / remaining / decision / note }`、仲間は `references`（行の `id="mem_…"` は保存・更新時に `references` へ自動同期）。詳細: [recipes.md](reference/recipes.md) の 7
 - **スレッドの本文は現在地。** 作業が進んだら既存の行を書き換え、解けた待ち・済んだ作業を畳む。経緯は注釈、前の全文は版に残る。完了報告を `now` に追記し続けない。引き継ぎ・完了報告の前に本文も読み直す
 - **一区切りついたスレッドは自分で閉じる: `close_thread`。** 既定は自律 — 人に確かめるのを待たない。その代わり跡を正確に: `outcome` には確かめた事実だけ、`reason` には閉じると判断した根拠。迷う時は閉じずに、本文に今の状態を書く。閉じた記録は通常検索に残り、関連 todo は完了にならない (未完のものは server が持ち越しに足す)。同じ目的の続きは `reopen_thread` で戻し、別の目的なら新しいスレッドから参照する。終了印 `mark:thread-closed` は専用操作で管理する。人が Web で終了案を採用して閉じる道も残っている (recipes 7)
 - 既存の記憶への補足は `annotate({ targetMemoryId, content })`。スレッドの現在地は上記の手順で更新する。それ以外の本文を書き換えるのは、自分が書いた記憶の訂正だけ
@@ -92,7 +92,7 @@ lock と unlock / 削除候補 (prune) の提案の受け入れ / 退役の提�
 - `update_memory` / `forget` / `supersede` は lock 中に 409。`generate_story` / `generate_compass` の再生成は lock を見ずに上書き
 - `search({ atlasId })` は既定で子 atlas を含まない。含めるなら `includeDescendants: true` (読めない子は黙って落ちる。`scope: 'all'` では無意味)
 - `search({ query })` の並びは `rankScore` (類似度 + 系統の段)。同じくらい近いなら、いま有効な考え (guide / decision) が出来事 (handoff / log / 注釈) より上に来る。**完了した todo は既定で出ない** — 「前にやった作業」を探すなら `includeCompleted: true` か `lineage: "event"`。`score` は類似度のままなので、閾値の感覚は変わらない
-- 通常検索で根拠に届かない時は、必要に応じて `search({ query, atlasId, depth: "deep" })`（「深く探す」）。本文をAIで照合するため追加数秒と費用がかかる。常時・自動反復にはしない。`deepSearch.applied` を確認し、falseなら通常結果へのfallback。query必須、`useAtlasContext`との併用不可。`read`にはdepthを渡さない
+- `search` の `depth` は同心円 4 階層 (design 64、既定 `mid`、`standard` は `mid` と同義): `flash` (Embedding 無し・地図候補 `mapHits` + L1 語彙照合、5 件×120 字、`useAtlasContext` 不可) / `light` (L1 = 考え + 未完 todo のみ、6 件×250 字) / `mid` (既定・L0..L2 の現行記憶、10 件×500 字) / `deep` (L3 = 完了 todo・退役記憶も既定包含 + 1-hop 関係展開 `viaRelation` + 本文 AI 順位判定、10 件×800 字、`query` 必須・`useAtlasContext` 不可、追加数秒と費用がかかるため常時・自動反復にはせず `deepSearch.applied` を確認)。0 件空振り時は `escalationHint` (`nextDepth` / `candidateCount`) で下層の候補有無が返る。`read` には `depth` を渡さない
 
 recipes: [recipes.md](reference/recipes.md) / 地図: [tools-map.md](reference/tools-map.md)
 

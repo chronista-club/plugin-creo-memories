@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.77.0] - 2026-12-15
+
+- skill / tools-map: `search` の同心円 4 階層検索 (`depth: "flash" | "light" | "mid" | "deep"`、既定 `mid`、`standard` 互換、0 件空振り時の `escalationHint` と `flash` 地図候補 `mapHits`) を案内 (chronista-club/creo-memories#1372 / #1373、design 64、live v0.133.0)。
+- skill / recipes: KDL スレッドの `decision` 欄追加と、本文の行の `id="mem_…"` からの `references` 自動同期 (`remember` / `update_memory` / `patch_memory` / `append_memory`) を反映 (chronista-club/creo-memories#1374、live v0.133.0)。
+
 ## [0.76.0] - 2026-12-10
 
 - tools-map: `get_memory_image` の PDF 資料ページ画像取得 (`page: N`、1 始まり) と、`get_memory` / `search` / `read` の添付・ページ画像枚数案内を反映 (chronista-club/creo-memories#1350 / #1351、spec 30)。**引数の追加なので server の live 配備後に merge する**。
