@@ -59,7 +59,7 @@ complete_todo({ id })
 
 ## 7. スレッドを編む — Atlas をまたいで 1 つの話を束ねる
 
-スレッド = `kind: 'context'` + label `mark:thread` の記憶。仲間 = スレッドから `references` で指した記憶 (1 段)。web の `/threads` が、仲間を やること / 考え / 出来事 に分けて束ねて見せる。web は見るだけで、編むのは会話の中の agent
+スレッド = `kind: 'context'` + label `mark:thread` の記憶。仲間 = スレッドから `references` で指した記憶 (1 段)。web の `/threads` が、仲間を やること / 考え / 出来事 に分けて束ねて見せる。web は見るだけで、編むのは会話の中の agent。複数 PR・複数 repo のエピックをスレッドで回す判断と運用の骨格 (decision の分離、1 PR = 1 todo、実機検収待ちの `waiting` 分離) は [thread スキル](../../thread/SKILL.md)。ここは API と書き方の正本
 
 ```
 label_list()   // mark:thread が無ければ label_create({ name: 'mark:thread' })

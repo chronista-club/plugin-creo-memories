@@ -37,7 +37,7 @@ metadata:
 ### 書く
 - `remember({ content, kind, atlasId })`。1 行目は題。結論が先。id や生 SQL や長い log は本文に貼らない (人が web / iOS で読む)
 - **context が尽きる前に handoff を 1 本** (`kind: 'handoff'`): 次の一手 / 止まっている理由 / 見ている file / 決めたこと。きっかけは場面で違う — 長い作業の節目、compaction の後 (SessionStart の hook が促す。要約を材料に書く)、終える前。「まだ書いていない」と気づいた時が書く時
-- Atlas をまたぐ 1 つの話は **スレッド**に束ねる: `kind: 'context'` + label `mark:thread`、本文は KDL の `thread "<題>" { now / waiting / remaining / decision / note }`、仲間は `references`（行の `id="mem_…"` は保存・更新時に `references` へ自動同期）。詳細: [recipes.md](reference/recipes.md) の 7
+- Atlas をまたぐ 1 つの話は **スレッド**に束ねる: `kind: 'context'` + label `mark:thread`、本文は KDL の `thread "<題>" { now / waiting / remaining / decision / note }`、仲間は `references`（行の `id="mem_…"` は保存・更新時に `references` へ自動同期）。詳細: [recipes.md](reference/recipes.md) の 7。複数 PR・複数 repo のエピックを回す運用の骨格は [thread スキル](../thread/SKILL.md)
 - **スレッドの本文は現在地。** 作業が進んだら既存の行を書き換え、解けた待ち・済んだ作業を畳む。経緯は注釈、前の全文は版に残る。完了報告を `now` に追記し続けない。引き継ぎ・完了報告の前に本文も読み直す
 - **一区切りついたスレッドは自分で閉じる: `close_thread`。** 既定は自律 — 人に確かめるのを待たない。その代わり跡を正確に: `outcome` には確かめた事実だけ、`reason` には閉じると判断した根拠。迷う時は閉じずに、本文に今の状態を書く。閉じた記録は通常検索に残り、関連 todo は完了にならない (未完のものは server が持ち越しに足す)。同じ目的の続きは `reopen_thread` で戻し、別の目的なら新しいスレッドから参照する。終了印 `mark:thread-closed` は専用操作で管理する。人が Web で終了案を採用して閉じる道も残っている (recipes 7)
 - 既存の記憶への補足は `annotate({ targetMemoryId, content })`。スレッドの現在地は上記の手順で更新する。それ以外の本文を書き換えるのは、自分が書いた記憶の訂正だけ

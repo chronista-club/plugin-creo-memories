@@ -53,3 +53,14 @@ class Distribution(unittest.TestCase):
                         self.assertEqual(hook['type'],'command')
                         for target in re.findall(r'\$\{CLAUDE_PLUGIN_ROOT\}/([^"\s]+)',hook['command']):
                             self.assertTrue((ROOT/target).is_file(),target)
+
+    def test_thread_skill_routes_to_recipes_without_duplication(self):
+        # thread スキルは判断軸と運用の骨格だけを持ち、API の正本は recipes.md の 7 に置く (Prose Last)
+        skill=(ROOT/'skills/thread/SKILL.md').read_text()
+        self.assertIn('](../creo-memories/reference/recipes.md#',skill)
+        self.assertIn('close_thread',skill)
+        # API の例 (KDL の雛形・close_thread の引数例) を写さない
+        self.assertNotIn('```',skill.split('---',2)[2])
+        # 正本側からも thread スキルへ辿れる
+        self.assertIn('](../../thread/SKILL.md)',(ROOT/'skills/creo-memories/reference/recipes.md').read_text())
+        self.assertIn('](../thread/SKILL.md)',(ROOT/'skills/creo-memories/SKILL.md').read_text())
