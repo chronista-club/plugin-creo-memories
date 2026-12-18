@@ -5,7 +5,7 @@
 | atlas | 誰の | 何を |
 |---|---|---|
 | `/agent` | 全 agent 共通 | どの agent が読んでも効く横断知識 (tool の罠、handoff の作法、agent 間の運用合意) |
-| `/agent/<自分>` (`/agent/claude` / `/agent/codex` / `/agent/grok`) | その agent 専用 | 自分の癖と訂正、失敗した turn の post-mortem。**他 agent の atlas には書かない** (読むのは自由) |
+| `/agent/<自分>` (`/agent/claude` / `/agent/codex` / `/agent/antigravity` / `/agent/grok`) | その agent 専用 | 自分の癖と訂正、失敗した turn の post-mortem。**他 agent の atlas には書かない** (読むのは自由) |
 | project atlas | project | 仕様・決定・todo・work log。agent 自身の都合は書かない |
 | `/Personal` | mako | agent は書かない |
 
@@ -21,9 +21,9 @@
 ## local との関係 (D8 / D28)
 
 **正本は creo。** ホストの local memory（Claude では `~/.claude/projects/<project>/memory/`） は写しで、役目は起動高速化と、creo に繋がらない時の可用性。
-- 自分について学んだら **まず `/agent/<自分>` に remember**、同じ手で local も更新 (write-through)
+- 自分について学んだら **まず `/agent/<自分>` に remember** し、手元に置きたい記憶には label `cache:<自分>` (Claude は `cache:claude`) を付ける
+- creo → local の一方向同期は `scripts/sync-local-cache.sh` で実装済み (Claude Code の SessionStart から背景で 1 時間に 1 回、上限 150 件。creo に無い local file は消さず index の別節へ。詳細: [model.md](model.md))
 - creo に繋がらない間に得た訂正は local に置き、復帰したら creo へ送る
-- creo → local の自動生成は plugin の次版 (この版は言葉だけ揃えた)
 
 ## 読む
 

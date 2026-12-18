@@ -32,7 +32,7 @@ class Hooks(unittest.TestCase):
                 self.assertIn(str(lane),content)
                 self.assertIn('quote" and back',content)
             else:
-                self.assertIn('chronista-plugins',result.stdout)
+                self.assertIn('creo-memories',result.stdout)
                 self.assertNotIn('remember / search の atlasId に',result.stdout)
 
     def test_invalid_event_is_quiet(self):
@@ -92,7 +92,7 @@ class CreoSessionHooks(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             data = json.loads(r.stdout)
             msg = data['injectSteps'][0]['systemMessage']['systemMessage']
-            self.assertIn('Go Fast Packing', msg)
+            self.assertIn('Go Fastpacking', msg)
             self.assertIn('briefing({ atlasId })', msg)
 
     def test_pre_tool_use_handles_claude_and_agy_payloads(self):
