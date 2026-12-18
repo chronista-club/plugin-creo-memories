@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.78.1] - 2026-12-18
+
+- `scripts/infer-atlas.sh`: リポジトリの `.vp.kdl` に `creo { atlas "..." }` があれば最優先で読むようにし、`.vp.kdl` と `infer-atlas.sh` の二重管理によるズレを解消。あわせて alias 表を実在 Atlas 名に合わせて修正 (`plugin-creo-memories` → `creo-memories`、`go-fast-packing` → `Go Fastpacking`、`bikeboy|bikeboy-ladyland` → `Ladyland`、`objectrecords|objectrecords-io` → `Object Records`)
+- skill / reference: `SKILL.md` の提案受け入れ権限の旧記述（「受け入れは人」「判断は人」）を 0.72.0 の実態（prune と退役提案以外は agent 自律可）に統一。`agent-atlas.md` の旧記述（「自動生成は次版」）を `sync-local-cache.sh` 実装済みの実態に更新。Antigravity (agy) と `/agent/antigravity` を追記
+- docs / manifests: `README.md`、`docs/host-support.md`、両 `plugin.json` を Antigravity (agy) 対応済み・`PreToolUse` の 4 ツール対応済み・`creo-memories` 側 `plugin-contract` CI 切替済みの実態に揃え、役目を終えた `docs/companion-contract.patch` を削除
+
 ## [0.78.0] - 2026-12-15
 
 - skill: `thread` スキルを新設。複数 PR・複数 repo のエピックを KDL スレッド (`mark:thread`) をコックピットにして回す、判断の基準と運用の骨格 (いつ立てるか / decision を分けて起ち上げる / 1 PR = 1 todo・本文は現在地・実機検収待ちは `link_external` + 検収 label + `waiting` に分ける / `close_thread` で閉じる)。API と KDL の書き方の正本は recipes 7 のままで、スキルは参照だけにする (Prose Last)。`creo-memories` の SKILL・recipes 7 から thread スキルへ案内を足した。plugin-chronista-style の codeflow 4.8.0 (PR #19) の参照先を受ける

@@ -2,20 +2,20 @@
 name: creo-memories
 description: creo-memories = 外部脳。context が尽きても、session / machine / model / 人をまたいで続きができる場所。書くのは「次に拾う誰かのため」、読むのは「自分が始めた気になる前」。
 metadata:
-  version: 0.78.0
+  version: 0.78.1
   tags: memory, external-brain, collaboration, chronista
 ---
 
 ## ホスト共通の読み方
 
-このディレクトリが共有定義の正本。Claude Code は `.claude-plugin`、Codex は `.codex-plugin` から同じ skills を読む。Grok CLI は Claude 互換形式を対象とするが実機確認待ち。
+このディレクトリが共有定義の正本。Claude Code は `.claude-plugin`、Codex は `.codex-plugin`、Antigravity (agy) はプラグイン形式から同じ skills を読む。Grok CLI は Claude 互換形式を対象とするが実機確認待ち。
 本文中の `Agent`、`Bash`、`Read` や MCP の名前は Claude 表記の例。利用中のホストで提供された同等のツールを発見して使う。存在しないツール・モデル・実行結果を仮定しない。`${CLAUDE_PLUGIN_ROOT}` の資料パスは、この skill から辿れるプラグインルートに読み替える。
 
 # creo-memories — 外部脳
 
 ## A. 目的
 
-あなたの context は有限で、session は終わる。続きを拾うのは、次の自分、連動して動く他の agent (codex / grok / 他の LLM、そして別 session の claude)、そして一緒に働く人。
+あなたの context は有限で、session は終わる。続きを拾うのは、次の自分、連動して動く他の agent (claude / codex / antigravity / grok / 他の LLM)、そして一緒に働く人。
 **creo はその全員が同じものを読む外部脳**であり、記録 (todo / spec / 決定 / 引き継ぎ) の SSOT でもある。
 
 - **書く**のは「次に拾う誰かのため」。決めた / 学んだ / 壊れた / 渡す / 後で自分が探す、のどれかなら書く。会話の写しは書かない
@@ -30,7 +30,7 @@ metadata:
 - **未整理 (kind 無し) は一級の状態**。急ぐ時は kind 無しで速記してよい。後で `propose` か人が付ける
 - **lock** = 消えない・隠れない・本文と状態が変わらない。移動 / label / 関係 / 再生成は通る。lock も unlock も人だけ
 - **誰が書いたか (`sender`) は server が決める**。名乗らなくてよい。あなたが書いた記憶は ホストの認証に対応する sender として人にも他 agent にも見える
-- **提案 (`propose`)** が agent の「整える」手段。受け入れは人
+- **提案 (`propose`)** が agent の「整える」手段。削除候補 (prune) と退役の提案以外は、根拠を確かめて agent も自律で受け入れ・却下できる
 
 ## C. 判断の基準
 
@@ -66,7 +66,7 @@ metadata:
 - todo を始める前に `read({ resource: 'todo' })`。終えたら `complete_todo({ id })`
 
 ### 整える (提案する)
-- 種類が違う / label を足したい / 2 つが同じ / 矛盾している → `propose({ kind, target, change, reason })`。判断は人
+- 種類が違う / label を足したい / 2 つが同じ / 矛盾している → `propose({ kind, target, change, reason })`。迷う判断は人へ（削除候補と退役の提案以外は、根拠を確かめて agent も自律で `proposal_accept` / `proposal_reject` 可）
 - **退役の提案** (server が積む `duplicate` / `contradiction`、`change.retire` 付き。新しい考えが立った時に同じ話題の古い考えを見つけたもの) は session の始めに読み上げ、**人の GO があった分だけ** `proposal_accept`。段は report で agent が押せるが、押すのは人が決めてから (recipes 8)
 - label は先に `label_list()` で既存を見て、合うものを `label_attach({ memoryId, labelIds })` (`labelIds` は id でも名前でも)。無ければ文法の中で `label_create({ name })` (既存の family に寄せる。family の例: `repo:` / `priority:` / `size:` / `phase:` / `mark:` / `area:`)。似た label が並んだら人に頼む (`propose({ kind: 'label_merge' })` は受け入れても今は記録だけで、統合は適用されない)
 - 要らない記憶は `forget` より supersede (archive の書き口はまだ無い)。lock 中は 409 — unlock は人に頼む
@@ -77,7 +77,7 @@ lock と unlock / 削除候補 (prune) の提案の受け入れ / 退役の提�
 
 ## D. 他者と
 
-- 記憶は **一緒に働く人が web / iOS で読み、連動する他の agent (codex / grok / 他の LLM / 別 session の claude) も同じ atlas を読む**。題を 1 行目に、結論を先に、前提と根拠を短く
+- 記憶は **一緒に働く人が web / iOS で読み、連動する他の agent (claude / codex / antigravity / grok / 他の LLM) も同じ atlas を読む**。題を 1 行目に、結論を先に、前提と根拠を短く
 - 他 agent への引き継ぎは **todo + annotation** (creo が SSOT。wire や chat は通知)。相手の `/agent/<name>` には書かない (読むのは自由)
 - 規約の正本は `/agent` の charter (agent 共通)。この skill はホスト共通の写し + command hook
 - 「今日も上手くできました」の日記は書かない。**次に同じ局面で助かるか**だけが基準
@@ -96,4 +96,4 @@ lock と unlock / 削除候補 (prune) の提案の受け入れ / 退役の提�
 
 recipes: [recipes.md](reference/recipes.md) / 地図: [tools-map.md](reference/tools-map.md)
 
-Atlas のパス・slug は ID ではない。`read({ resource: "atlas" })` で実際の ID を解決する。自分の軸は利用中のホスト（claude / codex / grok）に合わせ、他 agent の軸に書かない。未接続なら作業を続け、記憶の取得・保存が未実施であることを伝える。
+Atlas のパス・slug は ID ではない。`read({ resource: "atlas" })` で実際の ID を解決する。自分の軸は利用中のホスト（claude / codex / antigravity / grok）に合わせ、他 agent の軸に書かない。未接続なら作業を続け、記憶の取得・保存が未実施であることを伝える。
