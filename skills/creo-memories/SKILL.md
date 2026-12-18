@@ -36,6 +36,7 @@ metadata:
 
 ### 書く
 - `remember({ content, kind, atlasId })`。1 行目は題。結論が先。id や生 SQL や長い log は本文に貼らない (人が web / iOS で読む)
+- 構成図・フロー図などの **Draw.io (`.drawio` XML) は `contentType: 'application/vnd.jgraph.mxfile'` でそのまま記憶にしてよい** (Markdown と同列の正規フォーマット。保存時に `<mxfile>` / `<diagram>` を検査、題は 1 枚目のページ名、検索はページ名と図形ラベルで引ける。更新は `update_memory` / `patch_memory`、`append_memory` は不可)
 - **context が尽きる前に handoff を 1 本** (`kind: 'handoff'`): 次の一手 / 止まっている理由 / 見ている file / 決めたこと。きっかけは場面で違う — 長い作業の節目、compaction の後 (SessionStart の hook が促す。要約を材料に書く)、終える前。「まだ書いていない」と気づいた時が書く時
 - Atlas をまたぐ 1 つの話は **スレッド**に束ねる: `kind: 'context'` + label `mark:thread`、本文は KDL の `thread "<題>" { now / waiting / remaining / decision / note }`、仲間は `references`（行の `id="mem_…"` は保存・更新時に `references` へ自動同期）。詳細: [recipes.md](reference/recipes.md) の 7。複数 PR・複数 repo のエピックを回す運用の骨格は [thread スキル](../thread/SKILL.md)
 - **スレッドの本文は現在地。** 作業が進んだら既存の行を書き換え、解けた待ち・済んだ作業を畳む。経緯は注釈、前の全文は版に残る。完了報告を `now` に追記し続けない。引き継ぎ・完了報告の前に本文も読み直す
