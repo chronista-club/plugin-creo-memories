@@ -27,7 +27,7 @@
 
 ## 読む
 
-- project atlas の「今日の脳」に加え、`/agent` と識別済みの `/agent/<自分>` が存在すれば直近の記憶・未完 todo と使い分け指針が server instructions に自動注入される（今どの `agent` として認識されているかは `get_status` で確認できる）。作業に関係する過去の知見を深く引く時は `search({ query, atlasId: '<解決した /agent の ID>', includeDescendants: true })` (親 `/agent` + read できる子 = `/agent/<自分>` も一度に。他 agent の atlas も読めれば入る)
+- project atlas の「今日の脳」に加え、`/agent` と識別済みの `/agent/<自分>` が存在すれば直近の記憶・未完 todo と使い分け指針が server instructions に自動注入される（今どの `agent` として認識されているかは `get_status` で確認できる。識別は `agent_scope` によるため、個人の棚 `update_atlas({ parent_ids })` で別の親の下に整理しても機能は変わらない、spec 36）。作業に関係する過去の知見を深く引く時は `search({ query, atlasId: '<解決した /agent の ID>', includeDescendants: true })` (親 `/agent` + read できる子 = `/agent/<自分>` も一度に。他 agent の atlas も読めれば入る)
 
 ## 書く
 

@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.79.0] - 2026-12-20
+
+- skill / tools-map / agent-atlas: Atlas 本体（器・共有単位）と個人の棚（Atlas Shelf DAG）の分離を案内 (chronista-club/creo-memories#1396 / #1397 / #1398、spec 36、live v0.136.1)。`label_attach` / `label_detach` の `atlasId` 引数 (`root` / `root:<軸>` で棚の一層目を指定)、`update_atlas` の `parent_ids` 引数 (複数親 DAG・read 権限のみで他人の共有 Atlas も自分の親の下に配置可・`parent_id` / `path` / 共有継承は不変)、`get_atlas_tree` の `axis` 引数 (`"auto"` / `<軸>` + `uncategorized` その他)、`list_atlas` の `parentIds` / `labels` と他人 Atlas の `path` 秘匿、`includeDescendants: true` の軸非依存 DAG 走査、`/agent` と `/agent/<自分>` の `agent_scope` 識別を反映。**引数の追加なので server の live 配備後に merge する**。
+
 ## [0.78.1] - 2026-12-18
 
 - `scripts/infer-atlas.sh`: リポジトリの `.vp.kdl` に `creo { atlas "..." }` があれば最優先で読むようにし、`.vp.kdl` と `infer-atlas.sh` の二重管理によるズレを解消。あわせて alias 表を実在 Atlas 名に合わせて修正 (`plugin-creo-memories` → `creo-memories`、`go-fast-packing` → `Go Fastpacking`、`bikeboy|bikeboy-ladyland` → `Ladyland`、`objectrecords|objectrecords-io` → `Object Records`)
