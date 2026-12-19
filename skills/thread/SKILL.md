@@ -2,7 +2,7 @@
 name: thread
 description: 複数 PR・複数リポジトリにまたがる開発エピックを Creo Memories の KDL スレッド (`mark:thread`) をコックピットにして束ね、現在地の更新・実機検収待ちの分離・完了時のクローズまで操縦する。「Thread で回そう」「スレッドを立てて」「コックピット」「Thread うまく使おっか」などで起動する。
 metadata:
-  version: "0.78.1"
+  version: "0.79.0"
   tags: "thread, cockpit, multi-repo, epic, memory"
 ---
 

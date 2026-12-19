@@ -2,7 +2,7 @@
 name: creo-memories
 description: creo-memories = 外部脳。context が尽きても、session / machine / model / 人をまたいで続きができる場所。書くのは「次に拾う誰かのため」、読むのは「自分が始めた気になる前」。
 metadata:
-  version: 0.78.1
+  version: 0.79.0
   tags: memory, external-brain, collaboration, chronista
 ---
 
@@ -63,13 +63,13 @@ metadata:
 ### 読む
 - 「今日の脳」(進行中のスレッド / やること / 考え / 出来事 / 提案 / lock 中) は instructions に届く既定の atlas の分。project の分は `briefing({ atlasId })`
 - 先頭の「進行中のスレッド」は、どの仕事の途中か。「⚠ N 日動いていない」が付いたものは放っておかない: 本文を `get_memory` で読み、今の事実に書き直すか、区切りがついていれば `close_thread` で閉じる (自分のスレッドだけ。「読むだけ」は他の人のものか lock 中)
-- 前提にする前に `search({ query, atlasId })`。`atlasId` は既定でその atlas だけ。子 atlas も一緒に引くなら `search({ query, atlasId, includeDescendants: true })` (親 + read できる子孫。`/agent` を親にすれば `/agent/<自分>` も入る)
+- 前提にする前に `search({ query, atlasId })`。`atlasId` は既定でその atlas だけ。子 atlas も一緒に引くなら `search({ query, atlasId, includeDescendants: true })` (自分の包含 DAG `parent_ids` と本物の親子を軸に依らず辿り、親 + read できる子孫を含める。`/agent` を親にすれば `/agent/<自分>` も入る)
 - todo を始める前に `read({ resource: 'todo' })`。終えたら `complete_todo({ id })`
 
 ### 整える (提案する)
 - 種類が違う / label を足したい / 2 つが同じ / 矛盾している → `propose({ kind, target, change, reason })`。迷う判断は人へ（削除候補と退役の提案以外は、根拠を確かめて agent も自律で `proposal_accept` / `proposal_reject` 可）
 - **退役の提案** (server が積む `duplicate` / `contradiction`、`change.retire` 付き。新しい考えが立った時に同じ話題の古い考えを見つけたもの) は session の始めに読み上げ、**人の GO があった分だけ** `proposal_accept`。段は report で agent が押せるが、押すのは人が決めてから (recipes 8)
-- label は先に `label_list()` で既存を見て、合うものを `label_attach({ memoryId, labelIds })` (`labelIds` は id でも名前でも)。無ければ文法の中で `label_create({ name })` (既存の family に寄せる。family の例: `repo:` / `priority:` / `size:` / `phase:` / `mark:` / `area:`)。似た label が並んだら人に頼む (`propose({ kind: 'label_merge' })` は受け入れても今は記録だけで、統合は適用されない)
+- label は先に `label_list()` で既存を見て、合うものを `label_attach({ memoryId, labelIds })` (`labelIds` は id でも名前でも。Atlas の自分の棚を整える時は `memoryId` の代わりに `atlasId` に `root` / `root:<軸>` 等を貼る、spec 36)。無ければ文法の中で `label_create({ name })` (既存の family に寄せる。family の例: `repo:` / `priority:` / `size:` / `phase:` / `mark:` / `area:` / `root:`)。似た label が並んだら人に頼む (`propose({ kind: 'label_merge' })` は受け入れても今は記録だけで、統合は適用されない)
 - 要らない記憶は `forget` より supersede (archive の書き口はまだ無い)。lock 中は 409 — unlock は人に頼む
 
 ### 人だけができること
