@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.80.0] - 2026-12-23
+
+- skill / tools-map: `label_attach` / `label_detach` の一括処理引数 `memoryIds` (最大 100 件、`memoryId` / `atlasId` と相互排他、権限無し・不在の件は `skipped` に返却) と使用例を案内 (chronista-club/creo-memories#1438、live v0.140.0)。
+
 ## [0.79.0] - 2026-12-20
 
 - skill / tools-map / agent-atlas: Atlas 本体（器・共有単位）と個人の棚（Atlas Shelf DAG）の分離を案内 (chronista-club/creo-memories#1396 / #1397 / #1398、spec 36、live v0.136.1)。`label_attach` / `label_detach` の `atlasId` 引数 (`root` / `root:<軸>` で棚の一層目を指定)、`update_atlas` の `parent_ids` 引数 (複数親 DAG・read 権限のみで他人の共有 Atlas も自分の親の下に配置可・`parent_id` / `path` / 共有継承は不変)、`get_atlas_tree` の `axis` 引数 (`"auto"` / `<軸>` + `uncategorized` その他)、`list_atlas` の `parentIds` / `labels` と他人 Atlas の `path` 秘匿、`includeDescendants: true` の軸非依存 DAG 走査、`/agent` と `/agent/<自分>` の `agent_scope` 識別を反映。**引数の追加なので server の live 配備後に merge する**。

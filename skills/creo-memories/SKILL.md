@@ -2,7 +2,7 @@
 name: creo-memories
 description: creo-memories = 外部脳。context が尽きても、session / machine / model / 人をまたいで続きができる場所。書くのは「次に拾う誰かのため」、読むのは「自分が始めた気になる前」。
 metadata:
-  version: 0.79.0
+  version: 0.80.0
   tags: memory, external-brain, collaboration, chronista
 ---
 
@@ -69,7 +69,7 @@ metadata:
 ### 整える (提案する)
 - 種類が違う / label を足したい / 2 つが同じ / 矛盾している → `propose({ kind, target, change, reason })`。迷う判断は人へ（削除候補と退役の提案以外は、根拠を確かめて agent も自律で `proposal_accept` / `proposal_reject` 可）
 - **退役の提案** (server が積む `duplicate` / `contradiction`、`change.retire` 付き。新しい考えが立った時に同じ話題の古い考えを見つけたもの) は session の始めに読み上げ、**人の GO があった分だけ** `proposal_accept`。段は report で agent が押せるが、押すのは人が決めてから (recipes 8)
-- label は先に `label_list()` で既存を見て、合うものを `label_attach({ memoryId, labelIds })` (`labelIds` は id でも名前でも。Atlas の自分の棚を整える時は `memoryId` の代わりに `atlasId` に `root` / `root:<軸>` 等を貼る、spec 36)。無ければ文法の中で `label_create({ name })` (既存の family に寄せる。family の例: `repo:` / `priority:` / `size:` / `phase:` / `mark:` / `area:` / `root:`)。似た label が並んだら人に頼む (`propose({ kind: 'label_merge' })` は受け入れても今は記録だけで、統合は適用されない)
+- label は先に `label_list()` で既存を見て、合うものを `label_attach({ memoryId, labelIds })` (`labelIds` は id でも名前でも。複数件をまとめる時は `memoryId` の代わりに `memoryIds` — 最大 100、権限無し・不在は `skipped` に返る。Atlas の自分の棚を整える時は `atlasId` に `root` / `root:<軸>` 等を貼る、spec 36。`memoryId` / `memoryIds` / `atlasId` は相互排他)。無ければ文法の中で `label_create({ name })` (既存の family に寄せる。family の例: `repo:` / `priority:` / `size:` / `phase:` / `mark:` / `area:` / `root:`)。似た label が並んだら人に頼む (`propose({ kind: 'label_merge' })` は受け入れても今は記録だけで、統合は適用されない)
 - 要らない記憶は `forget` より supersede (archive の書き口はまだ無い)。lock 中は 409 — unlock は人に頼む
 
 ### 人だけができること
