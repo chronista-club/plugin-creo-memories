@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.81.0] - 2026-12-26
+
+- skill / tools-map / model: `generate_story` の案内を撤去し、Atlas 要約生成を `generate_compass` に一本化 (**tool 撤去のため plugin を先に merge → creo-memories 本体 PR**)。
+
 ## [0.80.0] - 2026-12-23
 
 - skill / tools-map: `label_attach` / `label_detach` の一括処理引数 `memoryIds` (最大 100 件、`memoryId` / `atlasId` と相互排他、権限無し・不在の件は `skipped` に返却) と使用例を案内 (chronista-club/creo-memories#1438、live v0.140.0)。

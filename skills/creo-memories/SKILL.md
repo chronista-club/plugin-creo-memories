@@ -2,7 +2,7 @@
 name: creo-memories
 description: creo-memories = 外部脳。context が尽きても、session / machine / model / 人をまたいで続きができる場所。書くのは「次に拾う誰かのため」、読むのは「自分が始めた気になる前」。
 metadata:
-  version: 0.80.0
+  version: 0.81.0
   tags: memory, external-brain, collaboration, chronista
 ---
 
@@ -90,7 +90,7 @@ lock と unlock / 削除候補 (prune) の提案の受け入れ / 退役の提�
 - `read` の filter は strict (未知 key はエラー)。`resource` は `memory | atlas | todo`
 - `category` は deprecated (対応表で `kind` に写る、対応の無い値は未整理)。**`tags` 引数は無い** (spec 25 D11、2026-09-07 に撤去)。旧 tag の語彙は label に写した分だけ引ける (`labelIds`)。本文に語があれば `search({ query })` で当たる
 - `remember` の `labelIds` に無い label を渡すとエラー (先に `label_create`)。label 名の `/` は atlas 専用で使わない、大小は同じ扱い (`Area:MCP` = `area:mcp`)
-- `update_memory` / `forget` / `supersede` は lock 中に 409。`generate_story` / `generate_compass` の再生成は lock を見ずに上書き
+- `update_memory` / `forget` / `supersede` は lock 中に 409。`generate_compass` の再生成は lock を見ずに上書き
 - `search({ atlasId })` は既定で子 atlas を含まない。含めるなら `includeDescendants: true` (読めない子は黙って落ちる。`scope: 'all'` では無意味)
 - `search({ query })` の並びは `rankScore` (類似度 + 系統の段)。同じくらい近いなら、いま有効な考え (guide / decision) が出来事 (handoff / log / 注釈) より上に来る。**完了した todo は既定で出ない** — 「前にやった作業」を探すなら `includeCompleted: true` か `lineage: "event"`。`score` は類似度のままなので、閾値の感覚は変わらない
 - `search` の `depth` は同心円 4 階層 (design 64、既定 `mid`、`standard` は `mid` と同義): `flash` (Embedding 無し・地図候補 `mapHits` + L1 語彙照合、5 件×120 字、`useAtlasContext` 不可) / `light` (L1 = 考え + 未完 todo のみ、6 件×250 字) / `mid` (既定・L0..L2 の現行記憶、10 件×500 字) / `deep` (L3 = 完了 todo・退役記憶も既定包含 + 1-hop 関係展開 `viaRelation` + 本文 AI 順位判定、10 件×800 字、`query` 必須・`useAtlasContext` 不可、追加数秒と費用がかかるため常時・自動反復にはせず `deepSearch.applied` を確認)。0 件空振り時は `escalationHint` (`nextDepth` / `candidateCount`) で下層の候補有無が返る。`read` には `depth` を渡さない
