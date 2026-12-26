@@ -28,7 +28,7 @@ tool の説明文と引数は **MCP server の定義が SSOT** (`apps/creo-mcp-s
 | `link_external` | GitHub の PR / issue と対にする (`service` / `external_id` / `url`) |
 | `relate` / `unrelate` | 記憶どうしの線を後から張る / 外す (`from` → `to: [...]`、`type` は `references` (既定) / `extends` / `derived_from`)。張れるのは `from` の作者。`to` は読める記憶だけ (無い記憶と読めない記憶は同じ返り)。重複は何もしない、無い線を外すのも何もしない。注釈は `annotate`、置き換えは `supersede_memory` |
 | `record_work_log` / `search_work_logs` | agent 間・人との会話の記録と検索 (`workLogType`) |
-| `generate_story` / `generate_compass` / `create_process` | atlas の物語 / コンパス / 連鎖を生成 (再生成は上書き)。物語とコンパスは `locale` (`ja` / `en` / `ko`、省略時 en) で書く言語を決める。利用者の言語に合わせて渡す。Atlas に書き方が指定されていれば、それも使う |
+| `generate_compass` / `create_process` | atlas のコンパス (現在地サマリー) / 連鎖を生成 (再生成は上書き)。コンパスは `locale` (`ja` / `en` / `ko`、省略時 en) で書く言語を決める。利用者の言語に合わせて渡す。Atlas に書き方が指定されていれば、それも使う |
 
 ## やること
 
@@ -62,7 +62,7 @@ tool の説明文と引数は **MCP server の定義が SSOT** (`apps/creo-mcp-s
 
 | tool | いつ |
 |---|---|
-| `create_atlas` / `list_atlas` / `get_atlas_tree` / `update_atlas` / `delete_atlas` | project や `/agent/<name>` の器。slug / path で辿れる (他人の Atlas の `path` は親を秘匿して `/<slug>` で返る)。**器と個人の棚の分離 (spec 36)**: `update_atlas` の `parent_ids` (`parent_id` と排他、複数親 DAG 可・32 個まで、`[]` で外す) は自分の棚での親を編集し、read 権限だけで他人の共有 Atlas も自分の親の下に置ける (`parent_id`・`path`・共有の継承は動かない。本物の親を変えるのは `parent_id`)。`get_atlas_tree({ axis: "auto" \| "<軸>" })` は `root` (`"default"`) / `root:<軸>` label を一層目にして自分の棚を射影し、届かない Atlas を `uncategorized` (その他) に返す (省略時は本物の `parent_id` の木)。`list_atlas` は自分の `parentIds` と `labels` も返す。`delete_atlas` は記憶が 1 件でも残っていると拒否する (一覧に出ない記憶も数える)。`update_atlas` の `compass_guide_id` / `story_guide_id` で、コンパス / ストーリーの書き方にする記憶を指定する (`"null"` で外す。指定できるのはオーナー / admin で、この Atlas にあってオーナー / admin が書いた記憶だけ)。 `update_atlas` の `slug` で宛名 (slug) を後から変えられる (オーナーだけ、Personal は不可、他 Atlas と衝突すれば 409。**旧 slug の URL と `[[旧slug]]` は届かなくなる** — alias は残さない。creo-memories #1195、2026-11-08)。`compass_guide_enabled` / `story_guide_enabled` (boolean、既定 true) で、指定は残したまま生成に使うかを切り替える (オーナー / admin)。`metadata` は丸ごと置き換えだが、書き方の指定と有効 / 無効はそこでは変わらない |
+| `create_atlas` / `list_atlas` / `get_atlas_tree` / `update_atlas` / `delete_atlas` | project や `/agent/<name>` の器。slug / path で辿れる (他人の Atlas の `path` は親を秘匿して `/<slug>` で返る)。**器と個人の棚の分離 (spec 36)**: `update_atlas` の `parent_ids` (`parent_id` と排他、複数親 DAG 可・32 個まで、`[]` で外す) は自分の棚での親を編集し、read 権限だけで他人の共有 Atlas も自分の親の下に置ける (`parent_id`・`path`・共有の継承は動かない。本物の親を変えるのは `parent_id`)。`get_atlas_tree({ axis: "auto" \| "<軸>" })` は `root` (`"default"`) / `root:<軸>` label を一層目にして自分の棚を射影し、届かない Atlas を `uncategorized` (その他) に返す (省略時は本物の `parent_id` の木)。`list_atlas` は自分の `parentIds` と `labels` も返す。`delete_atlas` は記憶が 1 件でも残っていると拒否する (一覧に出ない記憶も数える)。`update_atlas` の `compass_guide_id` で、コンパスの書き方にする記憶を指定する (`"null"` で外す。指定できるのはオーナー / admin で、この Atlas にあってオーナー / admin が書いた記憶だけ)。 `update_atlas` の `slug` で宛名 (slug) を後から変えられる (オーナーだけ、Personal は不可、他 Atlas と衝突すれば 409。**旧 slug の URL と `[[旧slug]]` は届かなくなる** — alias は残さない。creo-memories #1195、2026-11-08)。`compass_guide_enabled` (boolean、既定 true) で、指定は残したまま生成に使うかを切り替える (オーナー / admin)。`metadata` は丸ごと置き換えだが、書き方の指定と有効 / 無効はそこでは変わらない |
 | `create_view` / `get_view` / `list_views` / `update_view` / `delete_view` | 記憶の見え方 (view) の定義 |
 
 ## session と運用

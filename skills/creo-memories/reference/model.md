@@ -17,7 +17,7 @@
 | 系統 | 種類 |
 |---|---|
 | 出来事 (6) | `annotation` (注釈) / `log` (作業の記録) / `milestone` (節目) / `reference` (資料) / `handoff` (引き継ぎ) / `incident` (壊れた) |
-| 考え (9) | `decision` (決めた) / `context` (背景) / `design` (設計) / `learning` (学び) / `spec` (仕様) / `idea` (思いつき) / `guide` (手順) / `plan` (計画) / `story` (物語、生成物) |
+| 考え (9) | `decision` (決めた) / `context` (背景) / `design` (設計) / `learning` (学び) / `spec` (仕様) / `idea` (思いつき) / `guide` (手順) / `plan` (計画) / `story` (互換・旧生成物。コンパスは Atlas 付属サマリー) |
 | やること (1) | `todo` |
 
 **未整理 (kind 無し) は一級の状態** (D9)。急ぐ時は kind 無しで速記し、後で `propose({ kind: 'classify' })` か人が付ける。`category` は deprecated — 旧 → 新の対応表で `kind` に写される (対応の無い値だけ未整理)。**`tags` 引数は無い** (D11、2026-09-07 に MCP / REST から撤去。旧 tag の語彙は `metadata.legacy_tags` に残るが検索の面には出ない。本文に語があれば embedding で当たる、残す価値のある語は label に)。新しく書くなら `kind` と `labelIds`。
@@ -35,7 +35,7 @@
 | 列 | 意味 |
 |---|---|
 | `completed_at` / `superseded_by` / `archived_at` | 印 (上の表)。archive = 隠す (消さない) |
-| `locked_at` | **lock** = 消えない・隠れない・本文と状態が変わらない (D21)。atlas の移動、label の付け外し、関係、story / compass の再生成は**通る**。lock / unlock は人だけ。lock は TTL に勝つ |
+| `locked_at` | **lock** = 消えない・隠れない・本文と状態が変わらない (D21)。atlas の移動、label の付け外し、関係、compass の再生成は**通る**。lock / unlock は人だけ。lock は TTL に勝つ |
 | `hot_until` | 今ホットな記憶 (期限つき) |
 | `priority` (1〜3) / `due_at` | やること の属性 |
 | `sender` / `channel` | **誰が書いたか / どこから** (D17)。server が MCP client の名乗り (`clientInfo.name`) から決める。agent が自分で名乗る必要は無い。ホストの認証に対応する sender / `users:<id>` |
