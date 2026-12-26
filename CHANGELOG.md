@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.82.0] - 2026-12-26
+
+- skill / tools-map: `move_memories`（最大 100 件の一括 Atlas 移動）と `propose({ kind: "classify" })` の複数件 `targets` (chronista-club/creo-memories#1465)、および Todo 印 (`isTodo`) の独立（`remember` / `update_memory` の `isTodo`、`create_todo` の optional `kind`、chronista-club/creo-memories#1469、spec 38、live v0.144.0）を案内。**tool・引数追加のため live v0.144.0 配備後に merge**。
+
 ## [0.81.0] - 2026-12-26
 
 - skill / tools-map / model: `generate_story` の案内を撤去し、Atlas 要約生成を `generate_compass` に一本化 (**tool 撤去のため plugin を先に merge → creo-memories 本体 PR**)。
