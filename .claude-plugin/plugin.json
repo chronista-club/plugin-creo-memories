@@ -1,7 +1,7 @@
 {
   "name": "creo-memories",
   "description": "External brain for Claude Code, Codex, and Antigravity — continue across sessions, machines, models and people via creo-memories",
-  "version": "0.81.0",
+  "version": "0.82.0",
   "author": {
     "name": "Chronista Club",
     "url": "https://github.com/chronista-club"
