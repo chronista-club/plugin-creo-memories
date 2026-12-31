@@ -65,6 +65,17 @@ class Distribution(unittest.TestCase):
         self.assertIn('](../../thread/SKILL.md)',(ROOT/'skills/creo-memories/reference/recipes.md').read_text())
         self.assertIn('](../thread/SKILL.md)',(ROOT/'skills/creo-memories/SKILL.md').read_text())
 
+    def test_calibrate_skill_routes_to_creo_memories_and_enforces_human_gate(self):
+        skill=(ROOT/'skills/calibrate/SKILL.md').read_text()
+        self.assertIn('](../creo-memories/SKILL.md)',skill)
+        self.assertIn('](../creo-memories/reference/recipes.md#',skill)
+        self.assertIn('supersede',skill)
+        self.assertIn('GO',skill)
+        for retired in ('conceptIds','concept_','Local Canon'):
+            self.assertNotIn(retired,skill)
+        self.assertIn('](../calibrate/SKILL.md)',(ROOT/'skills/creo-memories/SKILL.md').read_text())
+        self.assertIn('](../../calibrate/SKILL.md)',(ROOT/'skills/creo-memories/reference/agent-atlas.md').read_text())
+
     def test_markdown_anchors_match_github_heading_slugs(self):
         # test_local_references は '#' 以降を見ないので、見出しの slug (GitHub の規則) と照合する
         import unicodedata

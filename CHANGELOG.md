@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.83.0] - 2026-12-31
+
+- skill: `calibrate` スキルを新設（`creo-memories` 裁定 `mem_1CiZQkKr7YCRUUfhnRGXEm` / Todo `mem_1CiZQnDsjbgZMeCiZ1Qfjg`）。project Atlas + `/agent` + `/agent/<自分>` の現役 `thought` 記憶・実コード・`AGENTS.md` / `SKILL.md` を Snapshot → Read-only 2 段監査（`Auditor`: 陳腐化・既に仕組み化・重複/矛盾・放置スレッド/提案 / `Reviewer`: 構造昇華 `Prose Last`・2 件以上の独立根拠からの蒸留・常駐テキスト減量）で照合し、人の明示的な `GO` 後にのみ `supersede` 等の履歴を残す操作で較正する（自動更新・一括削除なし）。
+- skill / agent-atlas: `skills/creo-memories/SKILL.md`（105 行、120 行予算内）と `reference/agent-atlas.md` に、恒久 `learning` / `guide` 保存前の 2 問ゲート（① 構造で防げるか / ② 別タスクでも効くか、`todo` / `handoff` / `incident` / ユーザー裁定の `decision` は止めない）を追加。
+- README / tests: `calibrate` スキルを案内・Layout に追記し、リンク整合・撤去語彙排除・`supersede` と人間 `GO` ゲートの回帰テストを追加。次段の過去ログ発掘スキル `mine`（`bun` / TS 抽出器）は `mem_1CiZQnoGAyoKZQ19PeEN1k` で追跡。
+
 ## [0.82.0] - 2026-12-26
 
 - skill / tools-map: `move_memories`（最大 100 件の一括 Atlas 移動）と `propose({ kind: "classify" })` の複数件 `targets` (chronista-club/creo-memories#1465)、および Todo 印 (`isTodo`) の独立（`remember` / `update_memory` の `isTodo`、`create_todo` の optional `kind`、chronista-club/creo-memories#1469、spec 38、live v0.144.0）を案内。**tool・引数追加のため live v0.144.0 配備後に merge**。
