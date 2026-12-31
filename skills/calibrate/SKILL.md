@@ -2,7 +2,7 @@
 name: calibrate
 description: Creo Memories の現役 thought 記憶（project Atlas + /agent）・現行コードベース・AGENTS.md / SKILL.md の三点を read-only で照合し、陳腐化の検出・構造昇華（Prose Last）・複数記憶からの蒸留・常駐テキスト減量を一覧化して人の GO 後に較正する。「脳を較正」「calibrate」「記憶の棚卸し」「記憶とコードのズレ確認」などで起動する。
 metadata:
-  version: "0.84.0"
+  version: "0.84.1"
   tags: "calibrate, curation, prose-last, audit, external-brain"
 ---
 

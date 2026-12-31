@@ -74,6 +74,8 @@ describe('redactSecrets, cleanUserText, & detectSignals', () => {
       `jwt=${['eyJhbGciOiJIUzI1NiJ9', 'eyJzdWIiOiIxMjM0NTY3ODkwMTIifQ', 'abcdefghijklmnopqrstuvwx'].join('.')}`,
       `Authorization: Bearer ${'a'.repeat(30)}`,
       `Authorization: bearer ${'b'.repeat(30)}`,
+      `google1=${['AI', 'za'].join('')}${'A'.repeat(35)}`,
+      `google2=${['AQ', 'Ab8'].join('.')}${'B'.repeat(36)}`,
       `MY_${['creo', 'abcdefghijklmnopqrstuvwxyz1234'].join('_')}`,
     ].join('\n')
     const out = redactSecrets(raw)
@@ -87,6 +89,10 @@ describe('redactSecrets, cleanUserText, & detectSignals', () => {
     expect(out).toContain('slackapp=[REDACTED_SLACK_TOKEN]')
     expect(out).toContain('jwt=[REDACTED_JWT]')
     expect(out).toContain('Authorization: Bearer [REDACTED]')
+    expect(out).toContain('google1=[REDACTED_GOOGLE_KEY]')
+    expect(out).toContain('google2=[REDACTED_GOOGLE_KEY]')
+    expect(out).not.toContain(['AI', 'za'].join(''))
+    expect(out).not.toContain(['AQ', 'Ab8'].join('.'))
     expect(out).toContain('MY_creo_[REDACTED]')
     expect(out).not.toContain(`bearer ${'b'.repeat(20)}`)
   })
@@ -108,6 +114,33 @@ describe('redactSecrets, cleanUserText, & detectSignals', () => {
       ''
     )
     expect(cleanUserText('# VP handoff\nline 2')).toBe('')
+    expect(
+      cleanUserText(
+        '📨 wire（message_id=01a2a776-5d3f-734a-8e58-381aa2d77b09）— 受領時に ack 済み。wire_recv / wire_ack は呼ばなくてよい。\nagent@repo: Do not refactor.'
+      )
+    ).toBe('')
+    expect(cleanUserText('📨 wire： fullwidth colon header')).toBe('')
+    expect(cleanUserText('📬 wire: mailbox header')).toBe('')
+    expect(
+      cleanUserText(
+        '📨 wire（message_id=01a2a776-5d3f-734a-8e58-381aa2d77b09）\n\nこれに対して、テストを先に書いてほしい。'
+      )
+    ).toContain('テストを先に書いてほしい。')
+    expect(
+      cleanUserText(
+        '[委譲 dlg-5d5c75e4-0ce7-4cf0-9ed6-b536996ba782] について質問。\n次から日本語で返して'
+      )
+    ).toContain('次から日本語で返して')
+    expect(
+      cleanUserText(
+        '[委譲 dlg-5d5c75e4-0ce7-4cf0-9ed6-b536996ba782] agent@dark-night からタスクを委譲されました:\n詳細'
+      )
+    ).toBe('')
+    expect(
+      cleanUserText(
+        'root から task が届いています。 mcp__vantage-point__wire_recv で確認、 内容に従って着手してください。'
+      )
+    ).toBe('')
     expect(
       cleanUserText('<system-reminder>x</system-reminder>\n# AGENTS.md instructions for repo')
     ).toBe('')
@@ -621,6 +654,169 @@ describe('multi-host transcript collectors & CLI', () => {
       const loopRes = collectSessions(loopOpts)
       expect(loopRes.stats.byHost.antigravity).toBe(3)
       expect(loopRes.stats.byHost.codex).toBe(1)
+
+      // Excludes old internal timestamps even when file mtime is fresh, and deduplicates (host, sessionId)
+      const oldTimestampPath = join(claudeDir, '-workspace-old-name', 'session-old-ts.jsonl')
+      writeJsonl(oldTimestampPath, [
+        {
+          type: 'user',
+          cwd: '/workspace/my-app',
+          sessionId: 'session-old-ts',
+          timestamp: '2026-06-15T00:00:00Z',
+          message: { role: 'user', content: 'old turn 1' },
+        },
+        {
+          type: 'user',
+          cwd: '/workspace/my-app',
+          sessionId: 'session-old-ts',
+          timestamp: '2026-06-15T00:05:00Z',
+          message: { role: 'user', content: 'old turn 2' },
+        },
+      ])
+      writeJsonl(join(claudeDir, '-workspace-old-name', 'session-dup.jsonl'), [
+        {
+          type: 'user',
+          cwd: '/workspace/my-app',
+          sessionId: 'session-dup',
+          timestamp: '2026-12-29T01:00:00Z',
+          message: { role: 'user', content: 'dup copy short 1' },
+        },
+        {
+          type: 'user',
+          cwd: '/workspace/my-app',
+          sessionId: 'session-dup',
+          timestamp: '2026-12-29T01:01:00Z',
+          message: { role: 'user', content: 'dup copy short 2' },
+        },
+      ])
+      writeJsonl(join(claudeDir, '-workspace-my-app', 'session-dup-longer.jsonl'), [
+        {
+          type: 'user',
+          cwd: '/workspace/my-app',
+          sessionId: 'session-dup',
+          timestamp: '2026-12-29T01:00:00Z',
+          message: { role: 'user', content: 'dup copy long 1' },
+        },
+        {
+          type: 'user',
+          cwd: '/workspace/my-app',
+          sessionId: 'session-dup',
+          timestamp: '2026-12-29T01:01:00Z',
+          message: { role: 'user', content: 'dup copy long 2' },
+        },
+        {
+          type: 'user',
+          cwd: '/workspace/my-app',
+          sessionId: 'session-dup',
+          timestamp: '2026-12-29T01:02:00Z',
+          message: { role: 'user', content: 'dup copy long 3' },
+        },
+      ])
+      const recentOpts = parseArgs(
+        [
+          '--project',
+          '/workspace/my-app',
+          '--since',
+          '30d',
+          '--hosts',
+          'claude',
+          '--claude-dir',
+          claudeDir,
+          '--codex-dir',
+          codexDir,
+          '--agy-dir',
+          agyDir,
+        ],
+        Date.parse('2026-12-31T10:00:00Z')
+      )
+      if (recentOpts === 'help') throw new Error('unexpected help')
+      const recentRes = collectSessions(recentOpts)
+      expect(recentRes.sessions.some(s => s.sessionId === 'session-old-ts')).toBe(
+        false
+      )
+      const dupMatches = recentRes.sessions.filter(
+        s => s.sessionId === 'session-dup'
+      )
+      expect(dupMatches.length).toBe(1)
+      expect(dupMatches[0]?.totalUserTurns).toBe(3)
+
+      // Out-of-order timestamps preserve max updatedAt; fallback filenames across projects do not collide
+      writeJsonl(join(claudeDir, '-workspace-my-app', 'session-ooo.jsonl'), [
+        {
+          type: 'user',
+          cwd: '/workspace/my-app',
+          sessionId: 'session-ooo',
+          timestamp: '2026-12-30T00:00:00Z',
+          message: { role: 'user', content: 'recent turn 1' },
+        },
+        {
+          type: 'user',
+          cwd: '/workspace/my-app',
+          sessionId: 'session-ooo',
+          timestamp: '2026-06-01T00:00:00Z',
+          message: { role: 'user', content: 'replayed old turn 2' },
+        },
+      ])
+      writeJsonl(join(claudeDir, '-ws-a', 'rollout.jsonl'), [
+        {
+          type: 'user',
+          cwd: '/ws/a',
+          timestamp: '2026-12-30T01:00:00Z',
+          message: { role: 'user', content: 'project a turn 1' },
+        },
+        {
+          type: 'user',
+          cwd: '/ws/a',
+          timestamp: '2026-12-30T01:01:00Z',
+          message: { role: 'user', content: 'project a turn 2' },
+        },
+      ])
+      writeJsonl(join(claudeDir, '-ws-b', 'rollout.jsonl'), [
+        {
+          type: 'user',
+          cwd: '/ws/b',
+          timestamp: '2026-12-30T01:00:00Z',
+          message: { role: 'user', content: 'project b turn 1' },
+        },
+        {
+          type: 'user',
+          cwd: '/ws/b',
+          timestamp: '2026-12-30T01:01:00Z',
+          message: { role: 'user', content: 'project b turn 2' },
+        },
+        {
+          type: 'user',
+          cwd: '/ws/b',
+          timestamp: '2026-12-30T01:02:00Z',
+          message: { role: 'user', content: 'project b turn 3' },
+        },
+      ])
+      const allRecentOpts = parseArgs(
+        [
+          '--all-projects',
+          '--since',
+          '30d',
+          '--hosts',
+          'claude',
+          '--claude-dir',
+          claudeDir,
+          '--codex-dir',
+          codexDir,
+          '--agy-dir',
+          agyDir,
+        ],
+        Date.parse('2026-12-31T10:00:00Z')
+      )
+      if (allRecentOpts === 'help') throw new Error('unexpected help')
+      const allRecentRes = collectSessions(allRecentOpts)
+      expect(allRecentRes.sessions.some(s => s.sessionId === 'session-ooo')).toBe(
+        true
+      )
+      const ooo = allRecentRes.sessions.find(s => s.sessionId === 'session-ooo')!
+      expect(ooo.updatedAt).toBe('2026-12-30T00:00:00Z')
+      expect(
+        allRecentRes.sessions.filter(s => s.sessionId === 'rollout').length
+      ).toBe(2)
     })
   })
 })

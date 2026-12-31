@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.84.1] - 2026-12-31
+
+- fix (`mine-transcripts.ts`): 初回ドライラン（30 日全プロジェクト実ログ）で見つかった 3 点を修正（Todo `mem_1CiZgFSvKJz8mYJQyVw7YX`）。
+  - `redactSecrets`: Google / Gemini API キー形式（`AIza…` / `AQ.…`）を `[REDACTED_GOOGLE_KEY]` へ伏せ字化。
+  - `cleanUserText`: 全角括弧の VP wire ブロック（`📨 wire（message_id=…）` 複数行）・全角コロン `📨 wire：`・`[委譲 dlg-…]` 通知・3 行以内の `root から task が届いています。`（`mcp__vantage-point__wire_recv` 案内）を人間発言から除外。
+  - `finalizeSession` / `collectSessions`: `mtime` 更新で古い過去セッションが混入しないよう `updatedAt >= sinceMs` を適用し、`(host, sessionId)` で重複排除（ターン数が多いコピーを採用）。
+
 ## [0.84.0] - 2026-12-31
 
 - skill (`mine`): 過去セッションの反復訂正・禁止・暗黙の好みを掘る `mine` スキルを新設（`creo-memories` 裁定 `mem_1CiZQkKr7YCRUUfhnRGXEm` / Todo `mem_1CiZQnoGAyoKZQ19PeEN1k`）。独立 2 セッション以上で繰り返された未登録候補だけを抽出し、`Prose Last` ゲートで `[S]` 構造化 / `[P]` Project Atlas / `[G]` `/agent`・`/agent/<自分>` へ振り分け、人の明示的な `GO` 後にのみ履歴を残す操作で反映する。
