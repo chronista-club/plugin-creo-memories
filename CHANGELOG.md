@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.84.0] - 2026-12-31
+
+- skill (`mine`): 過去セッションの反復訂正・禁止・暗黙の好みを掘る `mine` スキルを新設（`creo-memories` 裁定 `mem_1CiZQkKr7YCRUUfhnRGXEm` / Todo `mem_1CiZQnoGAyoKZQ19PeEN1k`）。独立 2 セッション以上で繰り返された未登録候補だけを抽出し、`Prose Last` ゲートで `[S]` 構造化 / `[P]` Project Atlas / `[G]` `/agent`・`/agent/<自分>` へ振り分け、人の明示的な `GO` 後にのみ履歴を残す操作で反映する。
+- script: 外部依存ゼロ・Python 不要の `scripts/mine-transcripts.ts`（`bun` / TypeScript）を追加。Claude Code / Codex / Antigravity の過去 transcript からサブエージェント・`codex exec`・合成通知・定型 XML・既知トークン形式を除外・伏せ字化し、`.vp/lanes/*` / `*-wt/*` をベース repo へ正規化して抽出する（`--project` / `--all-projects` / `--hosts` / `--since` / `--signals-only` / `--format markdown|json` / `--out`）。
+- tests / ci: `tests/mine-transcripts.test.ts` を追加し、`.github/workflows/validate.yml` に `oven-sh/setup-bun@v2` と `bun test` を組み込み。`tests/test_distribution.py` に `mine` スキルの導線・人間 `GO` ゲート検査を追加。
+- docs / cross-refs: `README.md`・`skills/creo-memories/SKILL.md`（105 行維持）・`reference/agent-atlas.md`・`skills/calibrate/SKILL.md` から `mine` スキルへ相互リンクを追加。
+
 ## [0.83.1] - 2026-12-31
 
 - skill (`calibrate` / `thread`): `calibrate` を回す適期（並列 lane や作業ブランチが動いている最中ではなく、`close_thread` 後の作業場整理やリリース後などコードが静止している暇な時）を明記し、`thread` クローズ後に一言提案する案内を追加（自動実行はしない）。`creo-memories` 裁定 `mem_1CiZQkKr7YCRUUfhnRGXEm` 注釈 `mem_1CiZTozPn6v2K1Wq1yCA4y`。

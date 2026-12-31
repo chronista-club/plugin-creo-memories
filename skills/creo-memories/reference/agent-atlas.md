@@ -35,4 +35,4 @@
 - 発見日と由来 (どの session / project で気づいたか) を本文に。古い理解は `supersedes` で置き換える
 - 「次に同じ局面で助かるか」だけが基準
 - **Prose Last**: 型・既存 lint・30 行以内の契約テスト・`health` 検査・該当 `SKILL.md` の修正で防げる教訓は散文で `/agent` や `/agent/<自分>` に積まず仕組みに落とす
-- 既に仕組み化された教訓や陳腐化した記憶の棚卸しは [calibrate スキル](../../calibrate/SKILL.md) で行い、人の GO 後に `supersede` で退役させる
+- 既に仕組み化された教訓や陳腐化した記憶の棚卸しは [calibrate スキル](../../calibrate/SKILL.md)、過去ログからの未登録の反復訂正発掘は [mine スキル](../../mine/SKILL.md) で行い、人の GO 後に反映・`supersede` する
