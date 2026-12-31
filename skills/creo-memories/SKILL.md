@@ -2,7 +2,7 @@
 name: creo-memories
 description: creo-memories = 外部脳。context が尽きても、session / machine / model / 人をまたいで続きができる場所。書くのは「次に拾う誰かのため」、読むのは「自分が始めた気になる前」。
 metadata:
-  version: 0.82.0
+  version: 0.83.0
   tags: memory, external-brain, collaboration, chronista
 ---
 
@@ -48,6 +48,10 @@ metadata:
 
 これから作る記憶・注釈・要約・引き継ぎの原稿に適用する。保存済みの記憶を推敲のために一括更新しない。
 
+- 恒久的な `learning` / `guide`（特に `/agent`・`/agent/<自分>`）を書く前の 2 問（`todo` / `handoff` / `incident` / ユーザー裁定の `decision` は止めない）:
+  1. **構造で防げるか (Prose Last)**: 型・既存 lint・30 行以内の契約テスト・`health` 検査・該当 `SKILL.md` の修正で機械強制できる失敗なら、散文の記憶を増やさず仕組みを直す（機械化できない外部制約の `Why` や判断軸だけ残す）
+  2. **別タスクでも効くか**: その場限りの作業ログやコード・型から読める `What` の再記述は恒久記憶にしない（必要なら todo への `annotate` や `handoff` に留める）
+
 - 結論を先に置き、確認したこと・未確認点・次の作業を必要に応じて分ける。短い記録に空の見出しや固定のひな形を足さない。
 - 誰が何を決めたか、何を確認したか、どの条件で次へ進めるかを読み取れるか確かめ、追いにくい箇所だけ直す。担当・原因・次の作業が不明なら推測で埋めない。
 - 保存前に原稿と根拠を照合する。数値・対象・条件・否定・確かさを保ち、「実装済み」「検証済み」「公開済み」を混同しない。「未確認」を「問題なし」に変えず、予定を完了として書かない。
@@ -71,6 +75,7 @@ metadata:
 - **退役の提案** (server が積む `duplicate` / `contradiction`、`change.retire` 付き。新しい考えが立った時に同じ話題の古い考えを見つけたもの) は session の始めに読み上げ、**人の GO があった分だけ** `proposal_accept`。段は report で agent が押せるが、押すのは人が決めてから (recipes 8)
 - label は先に `label_list()` で既存を見て、合うものを `label_attach({ memoryId, labelIds })` (`labelIds` は id でも名前でも。複数件をまとめる時は `memoryId` の代わりに `memoryIds` — 最大 100、権限無し・不在は `skipped` に返る。Atlas の自分の棚を整える時は `atlasId` に `root` / `root:<軸>` 等を貼る、spec 36。`memoryId` / `memoryIds` / `atlasId` は相互排他)。無ければ文法の中で `label_create({ name })` (既存の family に寄せる。family の例: `repo:` / `priority:` / `size:` / `phase:` / `mark:` / `area:` / `root:`)。似た label が並んだら人に頼む (`propose({ kind: 'label_merge' })` は受け入れても今は記録だけで、統合は適用されない)
 - 要らない記憶は `forget` より supersede (archive の書き口はまだ無い)。lock 中は 409 — unlock は人に頼む
+- 記憶 × 実コード × `SKILL.md` / `AGENTS.md` を突き合わせて較正する手順は [calibrate スキル](../calibrate/SKILL.md)
 
 ### 人だけができること
 lock と unlock / 削除候補 (prune) の提案の受け入れ / 退役の提案を「押す」判断。agent は頼む・提案する・読み上げる。
