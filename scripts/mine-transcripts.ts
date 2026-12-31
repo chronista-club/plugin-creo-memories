@@ -128,7 +128,12 @@ const BARE_ACK_RE =
   /^(?:ok|okay|go|yes|yep|yeah|no|nope|y|n|lgtm|sure|thanks|thx|はい|いいえ|了解|おけ|オッケー|お願い|お願いします|よろしく|続けよう|進めて|次|[0-9０-９]{1,2})[.!！。、]*$/i
 
 const BARE_SLASH_CMD_RE = /^\s*\/[a-z][a-z0-9_-]*(?:\s+\S+)?\s*$/i
-const VP_WIRE_LINE_RE = /^\s*(?:📨\s*wire:|\[VP wire\]).*$/gm
+const VP_WIRE_LINE_RE = /^\s*(?:(?:📨|📬)\s*wire[:：]|\[VP wire\]).*$/gm
+const VP_WIRE_BLOCK_RE =
+  /^📨\s*wire\s*[（(]message_id=[A-Za-z0-9_-]+[）)]\s*[—–-]\s*受領時に\s*ack\s*済み/i
+const VP_DELEGATION_BLOCK_RE =
+  /^\[委譲\s+dlg-[A-Za-z0-9_-]+(?:\s*→\s*[^\]]+)?\]\s*[^\n]+(?:からタスクを委譲されました:|に委譲したタスク)/i
+const VP_TASK_NUDGE_RE = /^root\s*から\s*task\s*が届いています。/
 const VP_HANDOFF_RE = /^\s*#\s*VP\s+handoff\b/i
 const AGENTS_MD_LINE_RE = /^\s*#\s*AGENTS\.md instructions\b.*$/gim
 
@@ -187,6 +192,14 @@ export function redactSecrets(text: string): string {
     .replace(
       /(?<![A-Za-z0-9])eyJ[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}/g,
       '[REDACTED_JWT]'
+    )
+    .replace(
+      /(?<![A-Za-z0-9])AIza[A-Za-z0-9_-]{30,}/g,
+      '[REDACTED_GOOGLE_KEY]'
+    )
+    .replace(
+      /(?<![A-Za-z0-9])AQ\.[A-Za-z0-9_-]{30,}/g,
+      '[REDACTED_GOOGLE_KEY]'
     )
     .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{20,}/gi, 'Bearer [REDACTED]')
 }
@@ -249,6 +262,15 @@ export function cleanUserText(raw: string): string {
   if (!text) return ''
   if (BARE_SLASH_CMD_RE.test(text)) return ''
   if (VP_HANDOFF_RE.test(text) && text.split('\n').length <= 3) return ''
+  if (VP_WIRE_BLOCK_RE.test(text)) return ''
+  if (VP_DELEGATION_BLOCK_RE.test(text)) return ''
+  if (
+    VP_TASK_NUDGE_RE.test(text) &&
+    text.includes('mcp__vantage-point__wire_recv') &&
+    text.split('\n').length <= 3
+  ) {
+    return ''
+  }
   return redactSecrets(text)
 }
 
@@ -577,6 +599,12 @@ function finalizeSession(
   if (opts.project && !matchesProject(rawCwd, opts.project, projectHint)) {
     return null
   }
+  if (opts.sinceMs !== null) {
+    const updatedMs = Date.parse(updatedAt)
+    if (!Number.isNaN(updatedMs) && updatedMs < opts.sinceMs) {
+      return null
+    }
+  }
   if (allTurns.length < opts.minTurns) return null
   const turns = opts.signalsOnly
     ? allTurns.filter(t => t.signals.length > 0)
@@ -621,15 +649,22 @@ function buildTurn(
   }
 }
 
-export function parseClaudeSessionFile(
+interface CollectedEntry {
+  session: ExtractedSession
+  hasEmbeddedSessionId: boolean
+}
+
+function parseClaudeSessionEntry(
   filePath: string,
   mtimeMs: number,
   opts: MineOptions
-): ExtractedSession | null {
+): CollectedEntry | null {
   let cwd: string | undefined
   let sessionId = basename(filePath, '.jsonl')
+  let hasEmbeddedSessionId = false
   let startedAt: string | undefined
   let updatedAt = new Date(mtimeMs).toISOString()
+  let updatedAtMs: number | null = null
   let lastAssistant: string | undefined
   const turns: ExtractedTurn[] = []
 
@@ -651,11 +686,16 @@ export function parseClaudeSessionFile(
     if (!cwd && typeof obj.cwd === 'string' && obj.cwd.trim()) cwd = obj.cwd
     if (typeof obj.sessionId === 'string' && obj.sessionId) {
       sessionId = obj.sessionId
+      hasEmbeddedSessionId = true
     }
     const ts = validIso(obj.timestamp)
     if (ts) {
+      const tsMs = Date.parse(ts)
       if (!startedAt) startedAt = ts
-      updatedAt = ts
+      if (updatedAtMs === null || tsMs > updatedAtMs) {
+        updatedAtMs = tsMs
+        updatedAt = ts
+      }
     }
 
     const msg = isRecord(obj.message) ? obj.message : undefined
@@ -681,7 +721,7 @@ export function parseClaudeSessionFile(
     }
   })
 
-  return finalizeSession(
+  const session = finalizeSession(
     'claude',
     sessionId,
     filePath,
@@ -691,6 +731,15 @@ export function parseClaudeSessionFile(
     turns,
     opts
   )
+  return session ? { session, hasEmbeddedSessionId } : null
+}
+
+export function parseClaudeSessionFile(
+  filePath: string,
+  mtimeMs: number,
+  opts: MineOptions
+): ExtractedSession | null {
+  return parseClaudeSessionEntry(filePath, mtimeMs, opts)?.session ?? null
 }
 
 function isCodexSubagentOrExec(payload: Record<string, unknown>): boolean {
@@ -700,15 +749,17 @@ function isCodexSubagentOrExec(payload: Record<string, unknown>): boolean {
   return false
 }
 
-export function parseCodexSessionFile(
+function parseCodexSessionEntry(
   filePath: string,
   mtimeMs: number,
   opts: MineOptions
-): ExtractedSession | null {
+): CollectedEntry | null {
   let cwd: string | undefined
   let sessionId = basename(filePath, '.jsonl')
+  let hasEmbeddedSessionId = false
   let startedAt: string | undefined
   let updatedAt = new Date(mtimeMs).toISOString()
+  let updatedAtMs: number | null = null
   let lastAssistant: string | undefined
   let skipFile = false
   const turns: ExtractedTurn[] = []
@@ -734,8 +785,12 @@ export function parseCodexSessionFile(
 
     const ts = validIso(obj.timestamp)
     if (ts) {
+      const tsMs = Date.parse(ts)
       if (!startedAt) startedAt = ts
-      updatedAt = ts
+      if (updatedAtMs === null || tsMs > updatedAtMs) {
+        updatedAtMs = tsMs
+        updatedAt = ts
+      }
     }
 
     if (obj.type === 'session_meta') {
@@ -745,8 +800,10 @@ export function parseCodexSessionFile(
       }
       if (typeof payload.session_id === 'string' && payload.session_id) {
         sessionId = payload.session_id
+        hasEmbeddedSessionId = true
       } else if (typeof payload.id === 'string' && payload.id) {
         sessionId = payload.id
+        hasEmbeddedSessionId = true
       }
       if (!cwd && typeof payload.cwd === 'string' && payload.cwd.trim()) {
         cwd = payload.cwd
@@ -798,7 +855,7 @@ export function parseCodexSessionFile(
   })
 
   if (skipFile) return null
-  return finalizeSession(
+  const session = finalizeSession(
     'codex',
     sessionId,
     filePath,
@@ -808,6 +865,15 @@ export function parseCodexSessionFile(
     turns,
     opts
   )
+  return session ? { session, hasEmbeddedSessionId } : null
+}
+
+export function parseCodexSessionFile(
+  filePath: string,
+  mtimeMs: number,
+  opts: MineOptions
+): ExtractedSession | null {
+  return parseCodexSessionEntry(filePath, mtimeMs, opts)?.session ?? null
 }
 
 function extractAgyWorkspace(content: string): string | undefined {
@@ -869,6 +935,7 @@ export function parseAntigravitySessionDir(
   let projectHint: string | undefined
   let startedAt: string | undefined
   let updatedAt = new Date(picked.stat.mtimeMs).toISOString()
+  let updatedAtMs: number | null = null
   let lastAssistant: string | undefined
   let explicitUserCount = 0
   const turns: ExtractedTurn[] = []
@@ -903,8 +970,12 @@ export function parseAntigravitySessionDir(
     }
     const ts = validIso(obj.created_at)
     if (ts) {
+      const tsMs = Date.parse(ts)
       if (!startedAt) startedAt = ts
-      updatedAt = ts
+      if (updatedAtMs === null || tsMs > updatedAtMs) {
+        updatedAtMs = tsMs
+        updatedAt = ts
+      }
     }
     if (obj.source === 'MODEL' && obj.type === 'PLANNER_RESPONSE' && content) {
       const clipped = assistantClip(content)
@@ -974,7 +1045,7 @@ export function collectSessions(
   nowMs = Date.now()
 ): MineResult {
   let scannedFiles = 0
-  const matched: ExtractedSession[] = []
+  const matched: CollectedEntry[] = []
 
   if (opts.hosts.includes('claude')) {
     for (const projEntry of safeReaddir(opts.claudeDir)) {
@@ -988,8 +1059,8 @@ export function collectSessions(
         if (!fst || fst.isDir) continue
         if (opts.sinceMs !== null && fst.mtimeMs < opts.sinceMs) continue
         scannedFiles++
-        const session = parseClaudeSessionFile(p, fst.mtimeMs, opts)
-        if (session) matched.push(session)
+        const entry = parseClaudeSessionEntry(p, fst.mtimeMs, opts)
+        if (entry) matched.push(entry)
       }
     }
   }
@@ -1000,8 +1071,8 @@ export function collectSessions(
       if (!fst || fst.isDir) continue
       if (opts.sinceMs !== null && fst.mtimeMs < opts.sinceMs) continue
       scannedFiles++
-      const session = parseCodexSessionFile(p, fst.mtimeMs, opts)
-      if (session) matched.push(session)
+      const entry = parseCodexSessionEntry(p, fst.mtimeMs, opts)
+      if (entry) matched.push(entry)
     }
   }
 
@@ -1012,12 +1083,33 @@ export function collectSessions(
       if (!dst || !dst.isDir) continue
       const { session, scanned } = parseAntigravitySessionDir(convDir, opts)
       if (scanned) scannedFiles++
-      if (session) matched.push(session)
+      if (session) matched.push({ session, hasEmbeddedSessionId: true })
     }
   }
 
-  matched.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
-  const sessions = opts.limit > 0 ? matched.slice(0, opts.limit) : matched
+  const deduped = new Map<string, CollectedEntry>()
+  for (const entry of matched) {
+    const s = entry.session
+    const key = entry.hasEmbeddedSessionId
+      ? `${s.host}:${s.sessionId}`
+      : `${s.host}:file:${s.filePath}`
+    const prev = deduped.get(key)?.session
+    if (
+      !prev ||
+      s.totalUserTurns > prev.totalUserTurns ||
+      (s.totalUserTurns === prev.totalUserTurns &&
+        (Date.parse(s.updatedAt) > Date.parse(prev.updatedAt) ||
+          (Date.parse(s.updatedAt) === Date.parse(prev.updatedAt) &&
+            (s.signalTurns > prev.signalTurns ||
+              (s.signalTurns === prev.signalTurns &&
+                s.filePath < prev.filePath)))))
+    ) {
+      deduped.set(key, entry)
+    }
+  }
+  const uniqueMatched = [...deduped.values()].map(e => e.session)
+  uniqueMatched.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
+  const sessions = opts.limit > 0 ? uniqueMatched.slice(0, opts.limit) : uniqueMatched
   const byHost: Record<HostName, number> = {
     claude: 0,
     codex: 0,
@@ -1045,7 +1137,7 @@ export function collectSessions(
     },
     stats: {
       scannedFiles,
-      matchedSessions: matched.length,
+      matchedSessions: uniqueMatched.length,
       emittedSessions: sessions.length,
       emittedTurns,
       signalTurns,

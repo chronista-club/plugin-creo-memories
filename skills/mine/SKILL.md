@@ -2,7 +2,7 @@
 name: mine
 description: Claude Code / Codex / Antigravity の過去セッション transcript から、複数セッション（>= 2）で繰り返されたユーザー訂正・禁止・暗黙の好みを bun/TypeScript 抽出器で拾い、既存の Creo 記憶・AGENTS.md / SKILL.md と照合して未登録候補だけを提示する。「過去ログを発掘」「mine」「繰り返した訂正を拾って」「好みを抽出」などで起動する。
 metadata:
-  version: "0.84.0"
+  version: "0.84.1"
   tags: "mine, transcripts, preferences, prose-last, external-brain"
 ---
 
