@@ -2,7 +2,7 @@
 name: calibrate
 description: Creo Memories の現役 thought 記憶（project Atlas + /agent）・現行コードベース・AGENTS.md / SKILL.md の三点を read-only で照合し、陳腐化の検出・構造昇華（Prose Last）・複数記憶からの蒸留・常駐テキスト減量を一覧化して人の GO 後に較正する。「脳を較正」「calibrate」「記憶の棚卸し」「記憶とコードのズレ確認」などで起動する。
 metadata:
-  version: "0.83.1"
+  version: "0.84.0"
   tags: "calibrate, curation, prose-last, audit, external-brain"
 ---
 
@@ -15,7 +15,7 @@ metadata:
 
 Atlas（地図）と Compass（方位磁針）は時間の経過とともに現実のコードからズレる。`calibrate` は **記憶の削除ではなく現実との較正** を行う。ツール仕様と権限の正本は [creo-memories](../creo-memories/SKILL.md)、サーバー発の退役提案の扱いは [recipes.md の 8](../creo-memories/reference/recipes.md#8-退役の提案を片づける--session-の始めに人の-go-を得てから)。creo-memories に繋がっていなければ、`AGENTS.md` / `SKILL.md` と実コードの整合だけ点検し、記憶照合は未実施と伝える。
 
-> **いつ回すか**: 並列 lane や作業ブランチでコードが動いている最中は未マージ差分との誤判定や常駐ファイル編集の衝突が起きる。エピック完了（`close_thread` 後に作業場を畳んだ時）やリリース後など、**コードが静止している暇な時** に回す。
+> **いつ回すか**: 並列 lane や作業ブランチでコードが動いている最中は未マージ差分との誤判定や常駐ファイル編集の衝突が起きる。エピック完了（`close_thread` 後に作業場を畳んだ時）やリリース後など、**コードが静止している暇な時** に回す。過去セッションに残った未記録の反復訂正・好みを掘る時は [mine](../mine/SKILL.md) を使う。
 
 ## 1. 対象スコープ（ノイズ分離）
 

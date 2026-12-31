@@ -8,6 +8,7 @@ Shared Claude Code / Codex / Antigravity plugin for **creo-memories** — the ex
 - **Skill** `creo-memories` — purpose, the shape of the world (3 lineages × 16 kinds, marks, labels, lock, proposals, briefing, sender), the judgment for *what to write / where / when to read*, how to work with others, and the non-obvious traps. ≤ 120 lines. No mandates: the mechanical rules are enforced by the server
 - **Skill** `thread` — the cockpit for an epic that spans several PRs / repos: when to open a thread, split the cross-cutting `decision` out, 1 PR = 1 todo with the body kept as *where we are now*, park hardware / listening checks in `waiting` without stopping the next slice, and `close_thread` when done. API details stay in `recipes.md` §7
 - **Skill** `calibrate` — read-only 3-way calibration of active `thought` memories (project Atlas + `/agent`), live codebase, and `AGENTS.md` / `SKILL.md`: Auditor detects outdated / already-structural / redundant / stale items, Reviewer proposes structural promotion (`Prose Last`), multi-memory distillation, and instruction diet, and changes apply only after explicit human `GO` via `supersede` (no auto-deletion)
+- **Skill** `mine` — mines past Claude Code / Codex / Antigravity session transcripts (`scripts/mine-transcripts.ts`, pure `bun`/TypeScript) for recurring (`>= 2` sessions) user corrections, prohibitions, and preferences not yet captured in Creo memories or `AGENTS.md` / `SKILL.md`, routing candidates through the `Prose Last` gate and requiring explicit human `GO` before saving
 - **Hooks** (2 events)
   - `SessionStart` — the atlas hint for this repo (the server does not know your cwd), and the project's own briefing is `briefing({ atlasId })`. After a compaction (`source: compact`) it asks the agent to write the handoff from the summary
   - `PreToolUse(Write|write_to_file|write_file|edit_file */memory/*.md)` — local memory is a cache; the canonical copy is `/agent/<self>`
@@ -26,8 +27,11 @@ skills/thread/
   SKILL.md                 epic cockpit: when / open / progress / close (API → recipes.md §7)
 skills/calibrate/
   SKILL.md                 read-only 3-way calibration (memories × codebase × SKILL.md) + human GO gate
+skills/mine/
+  SKILL.md                 mine recurring (>= 2 sessions) corrections & preferences from past transcripts
 hooks/                     hooks.json, session-start.sh
 scripts/infer-atlas.sh     .vp.kdl (creo.atlas) / cwd / git remote → atlas slug or name
+scripts/mine-transcripts.ts multi-host transcript extractor (Claude Code / Codex / Antigravity, pure bun/TS)
 scripts/sync-local-cache.sh creo → ~/.claude/projects/<p>/memory/ (label cache:claude; Claude Code の SessionStart から背景で)
 ```
 
