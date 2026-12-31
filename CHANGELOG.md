@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.83.1] - 2026-12-31
+
+- skill (`calibrate` / `thread`): `calibrate` を回す適期（並列 lane や作業ブランチが動いている最中ではなく、`close_thread` 後の作業場整理やリリース後などコードが静止している暇な時）を明記し、`thread` クローズ後に一言提案する案内を追加（自動実行はしない）。`creo-memories` 裁定 `mem_1CiZQkKr7YCRUUfhnRGXEm` 注釈 `mem_1CiZTozPn6v2K1Wq1yCA4y`。
+- skill (`creo-memories`): 旧語彙「提案の門」を「提案のゲート」へ統一。
+
 ## [0.83.0] - 2026-12-31
 
 - skill: `calibrate` スキルを新設（`creo-memories` 裁定 `mem_1CiZQkKr7YCRUUfhnRGXEm` / Todo `mem_1CiZQnDsjbgZMeCiZ1Qfjg`）。project Atlas + `/agent` + `/agent/<自分>` の現役 `thought` 記憶・実コード・`AGENTS.md` / `SKILL.md` を Snapshot → Read-only 2 段監査（`Auditor`: 陳腐化・既に仕組み化・重複/矛盾・放置スレッド/提案 / `Reviewer`: 構造昇華 `Prose Last`・2 件以上の独立根拠からの蒸留・常駐テキスト減量）で照合し、人の明示的な `GO` 後にのみ `supersede` 等の履歴を残す操作で較正する（自動更新・一括削除なし）。

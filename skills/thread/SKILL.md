@@ -2,7 +2,7 @@
 name: thread
 description: 複数 PR・複数リポジトリにまたがる開発エピックを Creo Memories の KDL スレッド (`mark:thread`) をコックピットにして束ね、現在地の更新・実機検収待ちの分離・完了時のクローズまで操縦する。「Thread で回そう」「スレッドを立てて」「コックピット」「Thread うまく使おっか」などで起動する。
 metadata:
-  version: "0.83.0"
+  version: "0.83.1"
   tags: "thread, cockpit, multi-repo, epic, memory"
 ---
 
@@ -35,3 +35,4 @@ metadata:
 - 区切りがついたら、人の確認を待たずに `close_thread` で閉じる。`outcome` には**確かめた事実だけ** (出荷済み・検証済み・実機確認済みを区別する)、`reason` には閉じると判断した根拠を書く
 - 未完の関連 todo は server が持ち越しに足す。閉じることを、関連する作業すべての完了報告にしない
 - 迷う時は閉じずに、本文を今の状態に書き直しておく。閉じ方と戻し方の詳細は [recipes.md の 7](../creo-memories/reference/recipes.md#ひと区切りを閉じる同じ目的を再開する)
+- スレッドを閉じて作業場を畳み、他 lane でコードが動いていない一息ついた節目なら、時間がある時に [calibrate](../calibrate/SKILL.md) で記憶と実コードの較正を回すか人に一言提案する（自動実行はしない）

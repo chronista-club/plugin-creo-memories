@@ -2,7 +2,7 @@
 name: creo-memories
 description: creo-memories = 外部脳。context が尽きても、session / machine / model / 人をまたいで続きができる場所。書くのは「次に拾う誰かのため」、読むのは「自分が始めた気になる前」。
 metadata:
-  version: 0.83.0
+  version: 0.83.1
   tags: memory, external-brain, collaboration, chronista
 ---
 
@@ -20,7 +20,7 @@ metadata:
 
 - **書く**のは「次に拾う誰かのため」。決めた / 学んだ / 壊れた / 渡す / 後で自分が探す、のどれかなら書く。会話の写しは書かない
 - **読む**のは「自分が始めた気になる前」。session 開始の「今日の脳」は既定の atlas の分。project の続きは `briefing({ atlasId })`。過去の決定を前提にする前に `search`
-- 機械的な規則 (lock、行為者、提案の門、種類の列挙、label の上限) は **server が守る**。ここに「必ず」は無い。判断はあなたがする
+- 機械的な規則 (lock、行為者、提案のゲート、種類の列挙、label の上限) は **server が守る**。ここに「必ず」は無い。判断はあなたがする
 
 ## B. 世界の形 (詳細: [model.md](reference/model.md))
 
